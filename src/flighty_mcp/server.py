@@ -301,12 +301,13 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
     async def apply_changes(
         changes: list[dict[str, Any]], confirm_destructive: bool = False, ctx: Context | None = None
     ) -> dict[str, Any]:
-        """Advanced sync editor supporting all 46 supported actions, with strict protobuf validation.
+        """Advanced sync editor for 46 of the 47 sync actions, with strict protobuf validation.
 
         Each object has exactly one action, plus an optional RFC3339 timestamp (generated
         if omitted). Inspect get_schema('SyncChangeRequestProto') and the action's schema
         first. Requires writes enabled. Delete/remove/revoke/bulk actions additionally
         require confirm_destructive=true, including a nested plan DELETE operation.
+        inFlightConnectivityReportAction is app device telemetry and is never submitted.
         No automatic retries or implicit empty changes.
         Omitted fields may clear values; provide a complete action when semantics are unclear.
         """

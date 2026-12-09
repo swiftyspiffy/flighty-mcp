@@ -26,6 +26,17 @@ from .config import API_BASE, MIN_SYNC_INTERVAL, SCHEMA_VERSION, Settings
 from .endpoints import ENDPOINTS
 from .errors import FlightyError, WritesDisabled
 
+# Flighty 4.12.4 stamps every POST /v1/sync/full (bodyless download or change batch).
+SENT_AT_OPERATIONS = frozenset({"sync_account", "apply_changes"})
+# Decoded and described from the schema, but never submitted by this server: the
+# app's in-flight connectivity report is device telemetry (network, Wi-Fi, battery).
+TELEMETRY_ONLY_ACTIONS = frozenset({"inFlightConnectivityReportAction"})
+
+
+def sent_at() -> str:
+    """Match the app's X-Flighty-Sent-At: Int64(Date().timeIntervalSince1970 * 1000)."""
+    return str(int(time.time() * 1000))
+
 
 def validate_token(token: str) -> str:
     token = token.strip()
@@ -237,6 +248,9 @@ class FlightyClient:
             request_headers["Accept"] = "application/json"
         elif payload is not None:
             raise FlightyError("Unexpected body for operation.")
+        if operation in SENT_AT_OPERATIONS:
+            # Computed per request, as each sync page or change batch is sent.
+            request_headers["X-Flighty-Sent-At"] = sent_at()
         try:
             async with httpx.AsyncClient(  # noqa: SIM117 -- stream lifetime is inside client lifetime
                 transport=self.transport,
@@ -442,6 +456,11 @@ class FlightyClient:
                     "Every sync change needs exactly one supported action; use get_schema."
                 )
             action = actions[0]
+            if action in TELEMETRY_ONLY_ACTIONS:
+                raise FlightyError(
+                    f"{action} is app device telemetry. Its schema can be inspected, "
+                    "but this server does not submit it."
+                )
             body = change[action]
             if not isinstance(body, dict):
                 raise FlightyError("Each action payload must be a JSON object.")

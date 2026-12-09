@@ -46,3 +46,4 @@
 | `profileRemoveAvatarAction` | 45 | `SyncChangeRequestProto.ProfileRemoveAvatarAction` |
 | `whenToLeavePlanChangeAction` | 46 | `SyncChangeRequestProto.WhenToLeavePlanChangeAction` |
 | `passportSharedAction` | 47 | `SyncChangeRequestProto.PassportSharedAction` |
+| `inFlightConnectivityReportAction` | 48 | `SyncChangeRequestProto.InFlightConnectivityReportAction` |

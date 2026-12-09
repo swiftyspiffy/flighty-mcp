@@ -103,7 +103,7 @@ async def test_planner_lookups_work_with_writes_disabled(client: FlightyClient) 
     assert request.headers["X-Flighty-Client-Capabilities"] == capability_header()
     assert not request.url.query
     assert result.structured_content["data"] == {"durationSeconds": "720"}
-    assert result.structured_content["meta"]["schema_version"] == "4.12.0"
+    assert result.structured_content["meta"]["schema_version"] == "4.12.4"
 
 
 async def test_plan_identity_updates_tombstones_ownership_and_pagination(

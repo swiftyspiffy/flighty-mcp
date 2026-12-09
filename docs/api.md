@@ -3,8 +3,9 @@
 Supported endpoints, request formats and operational limitations.
 
 - [Every ordinary HTTP endpoint and its tool](endpoints.md)
-- [All 46 sync actions and their field tags](sync-actions.md)
-- [`schema.json`](../src/flighty_mcp/data/schema.json): 325 definitions (319 API
+- [All 47 sync actions and their field tags](sync-actions.md); `apply_changes`
+  submits 46 of them (see [4.12.4 additions](#flighty-4124-additions))
+- [`schema.json`](../src/flighty_mcp/data/schema.json): 348 definitions (342 API
   definitions and six statistics-distribution definitions).
 
 ## Transport
@@ -17,13 +18,17 @@ Authorization: Bearer <account credential>
 Accept: application/x-protobuf
 Content-Type: application/x-protobuf
 Accept-Encoding: gzip
-User-Agent: Flighty 4.12.0 (4875) com.flightyapp.flighty
+User-Agent: Flighty 4.12.4 (4909) com.flightyapp.flighty
 X-Flighty-Locale: en_US
 X-Flighty-Client-Capabilities: <unpadded base64url protobuf>
 Device: <existing registered device ID, when configured>
+X-Flighty-Sent-At: <Unix time in milliseconds; POST /v1/sync/full only>
 ```
 
 JSON-specific operations switch Content-Type/Accept to `application/json`.
+`X-Flighty-Sent-At` is computed for each account-sync request, both bodyless
+downloads (every page) and change batches, matching the app. Callers cannot
+supply or override it, and other endpoints do not send it.
 The capability header encodes `ClientCapabilitiesProto`: generations `AIRPORT=1`
 and `WHEN_TO_LEAVE_PLAN=1`, with features `NON_ACTUAL_GATES`,
 `FLIGHT_CONTENT_IDS_ON_SYNC`, and `WHEN_TO_LEAVE`. Device registration and device
@@ -228,6 +233,29 @@ API definitions and existing tags remain. Three new debug response definitions
 are discoverable as schemas, with no invented HTTP routes. The new app's local
 past-flight search, friend ordering and Passport rendering are not separate
 Flighty API calls and are not reimplemented by this protocol update.
+
+## Flighty 4.12.4 additions
+
+Flighty 4.12.4 (4909) adds two protocol changes:
+
+- Every `POST /v1/sync/full` carries `X-Flighty-Sent-At`, the send time in Unix
+  milliseconds (see [Transport](#transport)).
+- Sync action tag 48, `inFlightConnectivityReportAction`, with 22 nested message
+  and enum definitions. The app uses it to upload in-flight connectivity
+  diagnostics: request/ping timings, path and radio state, Wi-Fi SSID/BSSID,
+  gateway addresses, Live Activity freshness, battery and app build.
+
+The connectivity report is device telemetry. `get_schema` describes it, and Python
+callers can decode it, but `apply_changes` refuses it before sending any request,
+including within a batch. There is no dedicated tool.
+
+The 4.12.0-to-4.12.4 comparison found no removed, renumbered or retyped field in any
+existing definition, no new or removed HTTP route, and no change to the
+client-capability payload or websocket messages. The app bundle's build token
+changed; if you configure `FLIGHTY_BUILD_TOKEN`, use one from the same app version
+as the User-Agent. App-only changes are not reimplemented: a plain-HTTP reachability
+probe, the connectivity monitor's response-header reads, new survey answer choices
+(sent as strings through the existing survey action) and Passport gallery analytics.
 
 ## Account linking and TripIt
 

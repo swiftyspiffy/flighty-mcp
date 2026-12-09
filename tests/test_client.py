@@ -10,7 +10,7 @@ import respx
 
 from flighty_mcp import proto
 from flighty_mcp.capabilities import capability_header, client_capabilities
-from flighty_mcp.client import FlightyClient
+from flighty_mcp.client import TELEMETRY_ONLY_ACTIONS, FlightyClient
 from flighty_mcp.config import API_BASE, Settings
 from flighty_mcp.endpoints import ENDPOINTS
 from flighty_mcp.errors import FlightyError, WritesDisabled
@@ -37,7 +37,8 @@ async def test_full_sync_sends_no_body_and_matches_app_headers(client: FlightyCl
     assert request.content == b""
     assert request.headers["Authorization"] == "Bearer " + TOKEN
     assert request.headers["X-Flighty-Build-Token"] == "synthetic-build-credential"
-    assert request.headers["User-Agent"] == "Flighty 4.12.0 (4875) com.flightyapp.flighty"
+    assert request.headers["User-Agent"] == "Flighty 4.12.4 (4909) com.flightyapp.flighty"
+    assert request.headers["X-Flighty-Sent-At"].isdecimal()
     assert request.headers["X-Flighty-Locale"] == "en_US"
     assert request.headers["Accept"] == request.headers["Content-Type"] == "application/x-protobuf"
     assert request.headers["Accept-Encoding"] == "gzip"
@@ -226,10 +227,11 @@ async def test_account_delete_has_separate_gate(writer: FlightyClient) -> None:
 ACTIONS = [
     f for f in proto.SCHEMA["SyncChangeRequestProto"]["fields"] if f.get("oneof") == "change"
 ]
+SUBMITTABLE = [f["json_name"] for f in ACTIONS if f["json_name"] not in TELEMETRY_ONLY_ACTIONS]
 
 
-@pytest.mark.parametrize("action", [f["json_name"] for f in ACTIONS])
-async def test_all_46_change_actions_encode_on_correct_tag(
+@pytest.mark.parametrize("action", SUBMITTABLE)
+async def test_all_submittable_change_actions_encode_on_correct_tag(
     writer: FlightyClient, action: str
 ) -> None:
     route = respx.post(SYNC).respond(
@@ -258,7 +260,8 @@ async def test_all_46_change_actions_encode_on_correct_tag(
     typename = next(f["type"] for f in ACTIONS if f["json_name"] == action)
     encoded_body = proto.encode(typename, body)
     assert wire.endswith(varint(number * 8 + 2) + varint(len(encoded_body)) + encoded_body)
-    assert len(ACTIONS) == 46
+    assert len(ACTIONS) == 47
+    assert len(SUBMITTABLE) == 46
 
 
 @pytest.mark.parametrize(
@@ -384,7 +387,8 @@ async def test_avatar_binary_response(client: FlightyClient) -> None:
     ] == "ZmFrZS1pbWFnZQ=="
 
 
-async def test_explicit_app_headers_and_request_timeout() -> None:
+async def test_explicit_app_headers_and_request_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("flighty_mcp.client.sent_at", lambda: "4102444800000")
     client = FlightyClient(Settings(device_id=FLIGHT, locale="en_GB"))
     route = mock_sync()
     await client.snapshot(TOKEN)
@@ -397,10 +401,11 @@ async def test_explicit_app_headers_and_request_timeout() -> None:
         "accept": "application/x-protobuf",
         "content-type": "application/x-protobuf",
         "accept-encoding": "gzip",
-        "user-agent": "Flighty 4.12.0 (4875) com.flightyapp.flighty",
+        "user-agent": "Flighty 4.12.4 (4909) com.flightyapp.flighty",
         "x-flighty-locale": "en_GB",
         "x-flighty-client-capabilities": capability_header(),
         "device": FLIGHT,
+        "x-flighty-sent-at": "4102444800000",
     }
     assert request.extensions["timeout"] == dict.fromkeys(["connect", "read", "write", "pool"], 60)
 

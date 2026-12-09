@@ -36,7 +36,7 @@ default. Account deletion is disabled.**
 | 📡 | Check flight details, airport boards, status and radar data |
 | 📝 | Manage tracked flights, notes, seats, bookings and manual entries |
 | ⏱️ | Preview departure travel estimates and read/manage When to Leave plans |
-| 🧩 | 55 tools with Flighty 4.12 API contracts |
+| 🧩 | 55 tools with Flighty 4.12.4 API contracts |
 | 🔐 | Your Flighty account token stays in your own setup |
 | 🐳 | Ready-to-run Docker image for Intel/AMD and Apple Silicon |
 
@@ -205,7 +205,7 @@ and transport flags. Keep credentials out of Git and Docker build arguments.
 | `get_when_to_leave_holidays`, `estimate_when_to_leave` | Preview departure holidays and travel estimates |
 | `list_when_to_leave_plans`, `save_when_to_leave_plan`, `change_when_to_leave_plan` | Read and manage saved departure plans |
 | `remove_profile_avatar`, `record_passport_shared` | Remove a photo or explicitly record a Passport share |
-| `apply_changes` | Advanced access to all 46 sync actions |
+| `apply_changes` | Advanced access to 46 sync actions (the app's connectivity telemetry is decode-only) |
 | `wait_for_sync` | Wait for an update notification |
 
 Additional tools cover airport boards, radar, imports/exports, sharing and friends.

@@ -59,6 +59,19 @@ These results cover one account. Avatar removal, Passport share events, traffic
 simulation/reset, automatic traffic-alert delivery and actual notification delivery
 remain untested. No live responses or credentials were added to test fixtures.
 
+Live validation of the 4.12.4 contract on 2026-12-09 passed on one authorized
+account. The server returned HTTP 200 to the 4.12.4 User-Agent on all 35 requests.
+All 33 account-sync requests, including multi-page bodyless downloads and three
+change batches, carried `X-Flighty-Sent-At`; the flight search and subscription
+did not. A disposable upcoming regular flight was added as a tracked flight, given a
+note, had the note cleared, and was removed, with each step read back. Final
+verification found every original flight, ticket and plan unchanged. The
+connectivity-report action was refused locally without a request.
+
+Clearing a note leaves an empty note record, and removing the flight does not
+delete it; no sync action deletes note records. For disposable-flight write tests,
+prefer archive/unarchive or My Flight toggles, which leave no record after removal.
+
 ## Read-only live check
 
 ```bash

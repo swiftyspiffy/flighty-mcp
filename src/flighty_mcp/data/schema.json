@@ -2241,6 +2241,15 @@
         "optional": false,
         "type": "SyncChangeRequestProto.PassportSharedAction",
         "oneof": "change"
+      },
+      {
+        "number": 48,
+        "name": "inFlightConnectivityReportAction",
+        "json_name": "inFlightConnectivityReportAction",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction",
+        "oneof": "change"
       }
     ]
   },
@@ -2250,6 +2259,925 @@
       "ON": 0,
       "OFF": 1
     }
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "reportId",
+        "json_name": "reportId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 2,
+        "name": "flights",
+        "json_name": "flights",
+        "repeated": true,
+        "optional": false,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Flight"
+      },
+      {
+        "number": 3,
+        "name": "startedAt",
+        "json_name": "startedAt",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 4,
+        "name": "endedAt",
+        "json_name": "endedAt",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 5,
+        "name": "counters",
+        "json_name": "counters",
+        "repeated": false,
+        "optional": true,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Counters"
+      },
+      {
+        "number": 6,
+        "name": "readings",
+        "json_name": "readings",
+        "repeated": true,
+        "optional": false,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading"
+      },
+      {
+        "number": 7,
+        "name": "recorderAppBuild",
+        "json_name": "recorderAppBuild",
+        "repeated": false,
+        "optional": true,
+        "type": "uint64"
+      },
+      {
+        "number": 8,
+        "name": "recorderReleaseChannel",
+        "json_name": "recorderReleaseChannel",
+        "repeated": false,
+        "optional": true,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.ReleaseChannel"
+      },
+      {
+        "number": 9,
+        "name": "osVersion",
+        "json_name": "osVersion",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 10,
+        "name": "modelIdentifier",
+        "json_name": "modelIdentifier",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 11,
+        "name": "launchId",
+        "json_name": "launchId",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 12,
+        "name": "activeInWindow",
+        "json_name": "activeInWindow",
+        "repeated": false,
+        "optional": true,
+        "type": "bool"
+      },
+      {
+        "number": 13,
+        "name": "endReason",
+        "json_name": "endReason",
+        "repeated": false,
+        "optional": true,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.EndReason"
+      },
+      {
+        "number": 14,
+        "name": "timeZone",
+        "json_name": "timeZone",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 15,
+        "name": "batteryState",
+        "json_name": "batteryState",
+        "repeated": false,
+        "optional": true,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.BatteryState"
+      },
+      {
+        "number": 16,
+        "name": "batteryLevel",
+        "json_name": "batteryLevel",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 17,
+        "name": "backgroundRefreshStatus",
+        "json_name": "backgroundRefreshStatus",
+        "repeated": false,
+        "optional": true,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.BackgroundRefreshStatus"
+      }
+    ]
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.ReleaseChannel": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN_RELEASE_CHANNEL": 0,
+      "APP_STORE": 1,
+      "TEST_FLIGHT": 2,
+      "OTHER_RELEASE_CHANNEL": 3
+    }
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.EndReason": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN_END_REASON": 0,
+      "LEFT_APP": 1,
+      "BECAME_ACTIVE": 2,
+      "TIMER": 3,
+      "FLIGHTS_CHANGED": 4,
+      "READINGS_FULL": 5,
+      "BACKGROUND_READING": 6
+    }
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.BatteryState": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN_BATTERY_STATE": 0,
+      "UNPLUGGED": 1,
+      "CHARGING": 2,
+      "FULL": 3
+    }
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.BackgroundRefreshStatus": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN_BACKGROUND_REFRESH_STATUS": 0,
+      "AVAILABLE": 1,
+      "DENIED": 2,
+      "RESTRICTED": 3
+    }
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.AddressFamily": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN_ADDRESS_FAMILY": 0,
+      "IPV4": 1,
+      "IPV6": 2
+    }
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Flight": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "flightId",
+        "json_name": "flightId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 2,
+        "name": "tailNumber",
+        "json_name": "tailNumber",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 3,
+        "name": "status",
+        "json_name": "status",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Flight.Status"
+      },
+      {
+        "number": 4,
+        "name": "activeBytesSpent",
+        "json_name": "activeBytesSpent",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      }
+    ]
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Flight.Status": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN_STATUS": 0,
+      "LEFT_GATE": 1,
+      "IN_AIR": 2,
+      "LANDED": 3,
+      "SCHEDULED": 4
+    }
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Counters": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "requestsAttempted",
+        "json_name": "requestsAttempted",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 2,
+        "name": "requestsFailed",
+        "json_name": "requestsFailed",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 3,
+        "name": "pingsAttempted",
+        "json_name": "pingsAttempted",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 4,
+        "name": "pingsReceived",
+        "json_name": "pingsReceived",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 7,
+        "name": "readingsDropped",
+        "json_name": "readingsDropped",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 8,
+        "name": "reachabilityAttempted",
+        "json_name": "reachabilityAttempted",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 9,
+        "name": "reachabilityFailed",
+        "json_name": "reachabilityFailed",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 10,
+        "name": "unsatisfiedRequestsAttempted",
+        "json_name": "unsatisfiedRequestsAttempted",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 11,
+        "name": "unsatisfiedRequestsFailed",
+        "json_name": "unsatisfiedRequestsFailed",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 12,
+        "name": "requestsCancelled",
+        "json_name": "requestsCancelled",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      }
+    ]
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "atMs",
+        "json_name": "atMs",
+        "repeated": false,
+        "optional": false,
+        "type": "int64"
+      },
+      {
+        "number": 2,
+        "name": "inForeground",
+        "json_name": "inForeground",
+        "repeated": false,
+        "optional": false,
+        "type": "bool"
+      },
+      {
+        "number": 3,
+        "name": "connection",
+        "json_name": "connection",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Connection",
+        "oneof": "kind"
+      },
+      {
+        "number": 4,
+        "name": "request",
+        "json_name": "request",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Request",
+        "oneof": "kind"
+      },
+      {
+        "number": 5,
+        "name": "ping",
+        "json_name": "ping",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Ping",
+        "oneof": "kind"
+      },
+      {
+        "number": 6,
+        "name": "liveActivity",
+        "json_name": "liveActivity",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.LiveActivity",
+        "oneof": "kind"
+      },
+      {
+        "number": 7,
+        "name": "wifi",
+        "json_name": "wifi",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Wifi",
+        "oneof": "kind"
+      },
+      {
+        "number": 9,
+        "name": "pathNumber",
+        "json_name": "pathNumber",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      }
+    ]
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Connection": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "pathStatus",
+        "json_name": "pathStatus",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Connection.PathStatus"
+      },
+      {
+        "number": 2,
+        "name": "usesWifi",
+        "json_name": "usesWifi",
+        "repeated": false,
+        "optional": false,
+        "type": "bool"
+      },
+      {
+        "number": 3,
+        "name": "usesCellular",
+        "json_name": "usesCellular",
+        "repeated": false,
+        "optional": false,
+        "type": "bool"
+      },
+      {
+        "number": 4,
+        "name": "cellularAvailable",
+        "json_name": "cellularAvailable",
+        "repeated": false,
+        "optional": false,
+        "type": "bool"
+      },
+      {
+        "number": 5,
+        "name": "isExpensive",
+        "json_name": "isExpensive",
+        "repeated": false,
+        "optional": false,
+        "type": "bool"
+      },
+      {
+        "number": 6,
+        "name": "lowDataMode",
+        "json_name": "lowDataMode",
+        "repeated": false,
+        "optional": false,
+        "type": "bool"
+      },
+      {
+        "number": 7,
+        "name": "lowPowerMode",
+        "json_name": "lowPowerMode",
+        "repeated": false,
+        "optional": false,
+        "type": "bool"
+      },
+      {
+        "number": 8,
+        "name": "vpnActive",
+        "json_name": "vpnActive",
+        "repeated": false,
+        "optional": false,
+        "type": "bool"
+      },
+      {
+        "number": 9,
+        "name": "supportsIpv4",
+        "json_name": "supportsIpv4",
+        "repeated": false,
+        "optional": false,
+        "type": "bool"
+      },
+      {
+        "number": 10,
+        "name": "supportsIpv6",
+        "json_name": "supportsIpv6",
+        "repeated": false,
+        "optional": false,
+        "type": "bool"
+      },
+      {
+        "number": 11,
+        "name": "activeChecksPaused",
+        "json_name": "activeChecksPaused",
+        "repeated": false,
+        "optional": false,
+        "type": "bool"
+      },
+      {
+        "number": 12,
+        "name": "wifiAvailable",
+        "json_name": "wifiAvailable",
+        "repeated": false,
+        "optional": false,
+        "type": "bool"
+      },
+      {
+        "number": 13,
+        "name": "tunnelInterfaceListed",
+        "json_name": "tunnelInterfaceListed",
+        "repeated": false,
+        "optional": true,
+        "type": "bool"
+      },
+      {
+        "number": 14,
+        "name": "cellularRadio",
+        "json_name": "cellularRadio",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 15,
+        "name": "gatewayIpv4",
+        "json_name": "gatewayIpv4",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 16,
+        "name": "gatewayIpv6",
+        "json_name": "gatewayIpv6",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 17,
+        "name": "wifiIpv4Network",
+        "json_name": "wifiIpv4Network",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 18,
+        "name": "wifiIpv6Prefix",
+        "json_name": "wifiIpv6Prefix",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      }
+    ]
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Connection.PathStatus": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN_PATH_STATUS": 0,
+      "SATISFIED": 1,
+      "UNSATISFIED": 2,
+      "REQUIRES_CONNECTION": 3
+    }
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Request": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "endpoint",
+        "json_name": "endpoint",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Request.Endpoint"
+      },
+      {
+        "number": 2,
+        "name": "reusedConnection",
+        "json_name": "reusedConnection",
+        "repeated": false,
+        "optional": true,
+        "type": "bool"
+      },
+      {
+        "number": 3,
+        "name": "overCellular",
+        "json_name": "overCellular",
+        "repeated": false,
+        "optional": true,
+        "type": "bool"
+      },
+      {
+        "number": 5,
+        "name": "httpProtocol",
+        "json_name": "httpProtocol",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Request.HttpProtocol"
+      },
+      {
+        "number": 6,
+        "name": "addressFamily",
+        "json_name": "addressFamily",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.AddressFamily"
+      },
+      {
+        "number": 7,
+        "name": "dnsMs",
+        "json_name": "dnsMs",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 8,
+        "name": "connectMs",
+        "json_name": "connectMs",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 9,
+        "name": "tlsMs",
+        "json_name": "tlsMs",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 10,
+        "name": "firstReplyMs",
+        "json_name": "firstReplyMs",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 11,
+        "name": "totalMs",
+        "json_name": "totalMs",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 12,
+        "name": "httpStatus",
+        "json_name": "httpStatus",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 13,
+        "name": "failureStage",
+        "json_name": "failureStage",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Request.FailureStage"
+      },
+      {
+        "number": 14,
+        "name": "errorCode",
+        "json_name": "errorCode",
+        "repeated": false,
+        "optional": true,
+        "type": "int32"
+      },
+      {
+        "number": 15,
+        "name": "answeredBy",
+        "json_name": "answeredBy",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Request.AnsweredBy"
+      },
+      {
+        "number": 16,
+        "name": "cfRay",
+        "json_name": "cfRay",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 17,
+        "name": "streamErrorDomain",
+        "json_name": "streamErrorDomain",
+        "repeated": false,
+        "optional": true,
+        "type": "int32"
+      },
+      {
+        "number": 18,
+        "name": "streamErrorCode",
+        "json_name": "streamErrorCode",
+        "repeated": false,
+        "optional": true,
+        "type": "int32"
+      },
+      {
+        "number": 19,
+        "name": "durationMs",
+        "json_name": "durationMs",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 20,
+        "name": "clientAsn",
+        "json_name": "clientAsn",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 21,
+        "name": "redirectHost",
+        "json_name": "redirectHost",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 22,
+        "name": "usedProxy",
+        "json_name": "usedProxy",
+        "repeated": false,
+        "optional": true,
+        "type": "bool"
+      }
+    ]
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Request.Endpoint": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN_ENDPOINT": 0,
+      "REACHABILITY": 1,
+      "SYNC": 2,
+      "OTHER_ENDPOINT": 3,
+      "PLAIN_REACHABILITY": 4
+    }
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Request.HttpProtocol": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN_HTTP_PROTOCOL": 0,
+      "HTTP_1_1": 1,
+      "HTTP_2": 2,
+      "HTTP_3": 3,
+      "OTHER_HTTP_PROTOCOL": 4
+    }
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Request.FailureStage": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN_FAILURE_STAGE": 0,
+      "NO_FAILURE": 1,
+      "DNS": 2,
+      "CONNECT": 3,
+      "TLS": 4,
+      "REQUEST": 5,
+      "RESPONSE": 6,
+      "CANCELLED": 7
+    }
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Request.AnsweredBy": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN_ANSWERED_BY": 0,
+      "FLIGHTY_API": 1,
+      "CLOUDFLARE_EDGE": 2,
+      "OTHER": 3,
+      "NOBODY": 4
+    }
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Ping": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 7,
+        "name": "outcome",
+        "json_name": "outcome",
+        "repeated": false,
+        "optional": true,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Ping.Outcome"
+      },
+      {
+        "number": 8,
+        "name": "rttMs",
+        "json_name": "rttMs",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 9,
+        "name": "failedCall",
+        "json_name": "failedCall",
+        "repeated": false,
+        "optional": true,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Ping.FailedCall"
+      },
+      {
+        "number": 10,
+        "name": "errorCode",
+        "json_name": "errorCode",
+        "repeated": false,
+        "optional": true,
+        "type": "int32"
+      }
+    ]
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Ping.Outcome": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN_OUTCOME": 0,
+      "REPLY": 1,
+      "NO_REPLY": 2,
+      "NOT_SENT": 3,
+      "NOT_RESOLVED": 4,
+      "STOPPED": 5
+    }
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Ping.FailedCall": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN_FAILED_CALL": 0,
+      "RESOLVE": 1,
+      "SOCKET": 2,
+      "CONFIGURE": 3,
+      "CONNECT": 4,
+      "SEND": 5,
+      "RECEIVE": 6
+    }
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.LiveActivity": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "flightId",
+        "json_name": "flightId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 3,
+        "name": "updatedAt",
+        "json_name": "updatedAt",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 4,
+        "name": "sentAt",
+        "json_name": "sentAt",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 5,
+        "name": "state",
+        "json_name": "state",
+        "repeated": false,
+        "optional": true,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.LiveActivity.State"
+      },
+      {
+        "number": 6,
+        "name": "activitiesEnabled",
+        "json_name": "activitiesEnabled",
+        "repeated": false,
+        "optional": true,
+        "type": "bool"
+      },
+      {
+        "number": 7,
+        "name": "createdAt",
+        "json_name": "createdAt",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 8,
+        "name": "activityId",
+        "json_name": "activityId",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      }
+    ]
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.LiveActivity.State": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN_STATE": 0,
+      "NO_ACTIVITY": 1,
+      "LOCAL_CONTENT": 2,
+      "PUSHED_CONTENT": 3
+    }
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Wifi": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "ssid",
+        "json_name": "ssid",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 2,
+        "name": "bssid",
+        "json_name": "bssid",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      }
+    ]
   },
   "SyncChangeRequestProto.AddEmailContactAction": {
     "kind": "message",
