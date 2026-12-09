@@ -105,6 +105,43 @@ invalidate the snapshot; ticket edits fetch fresh state before merging changes.
 Search quota responses and HTTP 429 are reported without automatic retries.
 There is no invented requests-per-minute allowance or background polling loop.
 
+## Flighty Friends
+
+Flighty Friends are the people you've connected with in the app, often family.
+When they share their flights with you, the app shows them in your flight list
+and on the map. Two read-only tools show the same data:
+
+- `list_friends` lists each friend: name and user ID, whether they share their
+  flights with you and you with them, manage-access grants in each direction,
+  your alert settings for them, and how many flights they share (upcoming and total).
+- `list_friend_flights` lists those flights. Pass `friend` (a first name, full
+  name, part of a name, or user ID) for one person, or omit it for everyone. Like
+  the app's friend filter, it shows upcoming flights by default; use `when="past"`
+  or `when="all"` for their history. The other filters match `list_flights`.
+
+Each flight includes `friend` (user ID and names), `friend_is_traveling` (false
+when they track the flight for someone else) and `alert_tier` (your alert setting
+for that flight, if you set one). If a friend has hidden their flights from you,
+`list_friends` shows `sharing_with_you: false` and none of their flights are
+listed. If a name matches several friends, the error lists them. For live status
+of one of their flights, pass its `id` to `get_flight`.
+
+Friends' flights stay out of `list_flights`, which lists only your own account's
+flights, and the flight-editing tools change only your own flights. A flight you
+and a friend both track appears in both lists. Friends' data comes from the same
+account sync as yours, so these tools make no extra requests. Apple and iCloud
+identifiers and delegated credentials in friend records are never returned.
+
+Example questions:
+
+- “What are my friends' upcoming flights?”
+- “When does Alex fly next?”
+- “Which of my friends flew to Tokyo last year?”
+
+Changing friend settings (invites, hiding your flights, alerts, removing a friend)
+uses `create_friend_invite`, `accept_friend_invite` or advanced `apply_changes`
+actions. Those changes have not been live-tested.
+
 ## Data and resources
 
 Resources return up to 200 records. Use tool pagination for longer listings.

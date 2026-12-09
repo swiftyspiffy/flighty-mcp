@@ -34,7 +34,8 @@ If you need to open the file yourself:
 | macOS | `~/Library/Application Support/Claude/claude_desktop_config.json` |
 | Windows | `%APPDATA%\Claude\claude_desktop_config.json` |
 
-Start a conversation and ask **“Use Flighty to show my upcoming flights.”**
+Start a conversation and ask **“Use Flighty to show my upcoming flights.”** You can also
+ask about the flights your Flighty Friends share, such as **“What are my friends' upcoming flights?”**
 The chat's **+ → Connectors** menu lets you inspect connected tools.
 See the [official local-server walkthrough](https://modelcontextprotocol.io/docs/develop/connect-local-servers)
 and [Claude's local MCP help](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop).

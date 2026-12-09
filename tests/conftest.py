@@ -93,7 +93,11 @@ def flight_record(owner: str = OWNER, flight_id: str = FLIGHT, **overrides: Any)
 
 
 def sync_body(
-    records: list[dict[str, Any]] | None = None, *, more: bool = False, cursor: str | None = None
+    records: list[dict[str, Any]] | None = None,
+    *,
+    more: bool = False,
+    cursor: str | None = None,
+    extra: list[dict[str, Any]] | None = None,
 ) -> bytes:
     data: list[dict[str, Any]] = [
         {
@@ -125,6 +129,7 @@ def sync_body(
         {"remoteUserFlight": record}
         for record in (records if records is not None else [flight_record()])
     )
+    data.extend(extra or [])
     pagination: dict[str, Any] = {"moreData": more}
     if cursor:
         pagination["nextUrl"] = cursor

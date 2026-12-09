@@ -26,7 +26,8 @@ tool_timeout_sec = 120
 FLIGHTY_TOKEN = "PASTE_YOUR_FLIGHTY_TOKEN_HERE"
 ```
 
-Restart your client, then ask: **“Use Flighty to show my upcoming flights.”**
+Restart your client, then ask: **“Use Flighty to show my upcoming flights.”** You can
+also ask about your Flighty Friends, such as **“What are my friends' upcoming flights?”**
 In Codex CLI, `/mcp` shows active servers; `codex mcp list` lists saved connections.
 Keep this personal configuration private and out of project repositories.
 

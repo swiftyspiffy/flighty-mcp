@@ -29,13 +29,23 @@ Final verification confirmed both disposable flights were absent and every
 original flight remained. Flighty may reset a ticket's server-managed `created`
 timestamp during editing; preservation applies to editable fields.
 
-Social features and account deletion have not been live-tested. Other operations
+Social changes (friend invites and friend settings) and account deletion have not
+been live-tested; reading Flighty Friends has (below). Other operations
 with automated/mock coverage only include random-flight additions, imports,
 export requests, live activities, account creation/linking, device registration,
 receipt uploads, attribution, promotions and year-in-review updates. Advanced
 sync actions beyond those core edits and the planner cases below have not been
 individually live-tested.
 Automated coverage does not establish that the live backend accepts every operation.
+
+Live validation of Flighty Friends on 2026-12-09 passed on one authorized account
+with several connected friends, through a deployed server. `list_friend_flights`
+with `when="all"` returned exactly the regular and manual flight records the
+account sync held for those friends, matched by ID. The sync held no other users'
+flights, `list_flights` still returned only the account's own flights, a friend
+filter by first name resolved, and `get_flight` returned details for a friend's
+flight. None of the friends had upcoming flights at the time. No friend had
+granted manage access, so those fields remain unverified. No changes were sent.
 
 Live validation on 2026-11-12 passed on one authorized account: ordinary flight
 reads, saved plans, departure holidays, a driving preview, Schengen flags and the

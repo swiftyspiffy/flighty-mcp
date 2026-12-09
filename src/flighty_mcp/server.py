@@ -69,6 +69,7 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
         instructions=(
             "Unofficial Flighty integration. Read tools use the app's bodyless sync download path. "
             "Use list_flights, search_airports and search_airlines to discover real IDs. "
+            "Flights shared by the user's Flighty Friends (friends and family) are in list_friends and list_friend_flights; they are read-only. "
             "Use get_schema before constructing advanced protobuf payloads; JSON is encoded to binary protobuf. "
             "Writes are enabled by default and require explicit user intent. Account deletion is disabled by default. "
             "Core flight edits have been live-tested; additional account and integration operations have only mock coverage. "
@@ -119,6 +120,7 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
 
         Excludes server deletion markers and other owners' flight records. mine_only
         keeps flights marked My Flights; false also includes flights this account tracks.
+        Flights shared by Flighty Friends are listed by list_friend_flights instead.
         Date filters are YYYY-MM-DD in the departure airport's local timezone. Airport
         filters accept IATA, name or ID text. Sorted by departure time, earliest first.
         Pagination is local after a complete, cached, bodyless account sync. limit 1..200.
@@ -128,6 +130,60 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
             resolve_token(ctx),
             when=when,
             mine_only=mine_only,
+            archived=archived,
+            origin=origin,
+            destination=destination,
+            start_date=start_date,
+            end_date=end_date,
+            limit=limit,
+            offset=offset,
+            refresh=refresh,
+            details=details,
+        )
+
+    @mcp.tool(annotations=READ)
+    async def list_friends(refresh: bool = False, ctx: Context | None = None) -> dict[str, Any]:
+        """List the account's Flighty Friends (connected friends and family), as in the app.
+
+        Each friend has user_id, first_name, full_name, sharing_with_you (they share
+        their flights with you), you_share_with_them, manage-access grants in each
+        direction, your alert settings for them, and counts of the flights they share
+        (upcoming and total). Use list_friend_flights to see those flights. Read-only;
+        uses the cached, bodyless account sync.
+        """
+        return await service.list_friends(resolve_token(ctx), refresh=refresh)
+
+    @mcp.tool(annotations=READ)
+    async def list_friend_flights(
+        friend: str | None = None,
+        when: Literal["all", "upcoming", "past"] = "upcoming",
+        archived: bool | None = None,
+        origin: str | None = None,
+        destination: str | None = None,
+        start_date: str | None = None,
+        end_date: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+        refresh: bool = False,
+        details: bool = False,
+        ctx: Context | None = None,
+    ) -> dict[str, Any]:
+        """List flights your Flighty Friends share with you (the app's friends' flights).
+
+        friend selects one friend by name or user_id (see list_friends); omit it for
+        every friend. Defaults to upcoming flights, like the app's friend filter; use
+        when='past' or 'all' for their history. Each flight includes friend
+        {user_id, first_name, full_name}, friend_is_traveling (false when they track it
+        for someone else) and alert_tier (your alert setting for that flight, if any).
+        These flights belong to your friends: they are read-only here, and the
+        flight-editing tools only change your own flights. Date filters are YYYY-MM-DD
+        in the departure airport's local timezone; airport filters accept IATA, name or
+        ID text. Sorted by departure time. limit 1..200. details=true adds the record.
+        """
+        return await service.list_friend_flights(
+            resolve_token(ctx),
+            friend=friend,
+            when=when,
             archived=archived,
             origin=origin,
             destination=destination,

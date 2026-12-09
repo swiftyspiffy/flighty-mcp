@@ -4,6 +4,7 @@ Supported endpoints, request formats and operational limitations.
 
 - [Every ordinary HTTP endpoint and its tool](endpoints.md)
 - [All 47 sync actions and their field tags](sync-actions.md)
+- [How the tools map to the app's features](feature-parity.md)
 - [`schema.json`](../src/flighty_mcp/data/schema.json): 348 definitions (342 API
   definitions and six statistics-distribution definitions).
 
@@ -57,12 +58,45 @@ page limits, response limits or schema failures abort without caching partial da
 
 The stream includes reference catalogs, other accessible users, updates and
 pre-existing deletion markers. Flight identity is **(userId, flightId)**, not
-flightId alone. Listing tools select this account's records, prefer newer updates
-and exclude deletion markers by default. Receiving a deletion marker never
+flightId alone. `list_flights` and the other listing tools select this account's
+records, prefer newer updates and exclude deletion markers by default.
+`list_friends` and `list_friend_flights` read connected friends' records instead
+(see [Flighty Friends](#flighty-friends)). Receiving a deletion marker never
 causes this client to send a deletion. `get_account_records` exposes all supported
 categories, redacting credentials. Its flight and When to Leave plan categories
 also restrict ownership. Plans merge by `(userId, planId)`; timestamp tombstones
 and the `DELETED` lifecycle are excluded from ordinary reads.
+
+## Flighty Friends
+
+The account sync includes the account's connected friends and the flights they
+share. There is no separate request: the app builds its friends views (flight
+list filter, map, friend detail screen) from the same download.
+
+- `remoteConnectedFriendRelationship` has one record per direction. The record
+  with the friend as sender and this account as receiver describes what the friend
+  shares: `senderHidingFlights` is their hide switch (what
+  `connectedFriendRelationshipHideChangeAction.hidingMyFlights` sets) and
+  `delegatesAccess` means they granted this account manage access. The reverse
+  record holds this account's settings for them. Records also carry Apple and
+  iCloud identifiers, `otherUserProductId` and `delegatedAuthToken`; the friends
+  tools return none of these, and token fields are redacted everywhere.
+- `remoteProfile` gives friends' `firstName` and `fullName`. Relationship records
+  embed `senderProfile`/`receiverProfile` and first names, used as fallbacks.
+- `remoteUserFlight` and `remoteUserManualFlight` records with a friend's `userId`
+  are their shared flights. A flight you and a friend both track appears once for
+  each of you. Live data showed friends sharing flights they are on (`isMine`),
+  reported as `friend_is_traveling`.
+- `remoteConnectedFriendPushSetting` holds this account's alert tier and new-flight
+  alert for a followed friend (`isDefault` when it follows the general preference);
+  `remoteSingleFriendFlightPushSetting` holds a per-flight tier.
+
+`list_friend_flights` includes flights only from friends whose friend-to-you record
+is not hiding flights, and ignores flights from users without a relationship
+record. The manage-access fields follow the protocol direction described above; no
+account with manage access was available to confirm them live. Switching into a
+friend's account with manage access (the app's "Friends you manage") is not
+supported; see [feature parity](feature-parity.md).
 
 ## Payloads and discovery
 

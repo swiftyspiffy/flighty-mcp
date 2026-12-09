@@ -10,7 +10,8 @@
 ![Linux](https://img.shields.io/badge/Linux-supported-FCC624?logo=linux&logoColor=black)
 
 An unofficial MCP server for [Flighty](https://flighty.com). Let your AI assistant
-read your flights, search schedules and airports, and manage your tracked flights.
+read your flights and the flights your Flighty Friends share with you, search
+schedules and airports, and manage your tracked flights.
 Works locally or in Docker, over stdio or streamable HTTP.
 
 **Does NOT require macOS. Runs on any OS, including Windows, Linux and macOS.**
@@ -32,17 +33,19 @@ default. Account deletion is disabled.**
 | | Feature |
 | --- | --- |
 | ✈️ | List upcoming, past, archived and manual flights; filter by route or date |
+| 👥 | See your Flighty Friends (friends and family) and the flights they share with you |
 | 🔍 | Search flights, airports, airlines and aircraft |
 | 📡 | Check flight details, airport boards, status and radar data |
 | 📝 | Manage tracked flights, notes, seats, bookings and manual entries |
 | ⏱️ | Preview departure travel estimates and read/manage When to Leave plans |
-| 🧩 | 55 tools with Flighty 4.12.4 API contracts |
+| 🧩 | 57 tools with Flighty 4.12.4 API contracts |
 | 🔐 | Your Flighty account token stays in your own setup |
 | 🐳 | Ready-to-run Docker image for Intel/AMD and Apple Silicon |
 
 Core flight-management features have been live-tested, including creation,
-editing, archiving and deletion of regular and manual test flights. Social
-features and account deletion have not been live-tested. Additional account and
+editing, archiving and deletion of regular and manual test flights, and reading
+Flighty Friends and their shared flights. Social changes (friend invites and
+settings) and account deletion have not been live-tested. Additional account and
 integration features also have automated/mock coverage only; see
 [test coverage](docs/testing.md#live-validation-status).
 
@@ -102,7 +105,8 @@ while you use Flighty MCP.
 
 ### 3. Try it
 
-Ask **“Show my upcoming flights”** or **“Find my flights from Seattle last year.”**
+Ask **“Show my upcoming flights,”** **“What are my friends' upcoming flights?”** or
+**“Find my flights from Seattle last year.”**
 Reading and editing work immediately. Changes should follow your explicit request.
 
 ## 📦 Other installation options
@@ -165,6 +169,7 @@ Once connected, ask naturally:
 
 - **“Use Flighty to show my upcoming flights.”**
 - **“Find my flights from Seattle last year.”**
+- **“When does Alex fly next?”** (Alex being one of your Flighty Friends)
 - **“Find Seattle-to-Portland flights next Friday, but don't add anything.”**
 
 Reading, searching, adding and editing work by default. Check the date and flight
@@ -202,6 +207,7 @@ and transport flags. Keep credentials out of Git and Docker build arguments.
 | Tools | What they do |
 | --- | --- |
 | `list_flights`, `sync_account`, `get_account_records` | Read flights, tickets, notes and account settings |
+| `list_friends`, `list_friend_flights` | See your Flighty Friends and the flights they share with you |
 | `search_flights`, `get_flight`, `poll_flight` | Search schedules and check flight details |
 | `search_airports`, `search_airlines`, `search_aircraft_types`, `search_metro_areas` | Resolve names and codes |
 | `get_schema`, `get_endpoint_catalog` | Explore supported routes and protobuf fields |
@@ -213,9 +219,9 @@ and transport flags. Keep credentials out of Git and Docker build arguments.
 | `apply_changes` | Advanced access to all 47 sync actions |
 | `wait_for_sync` | Wait for an update notification |
 
-Additional tools cover airport boards, radar, imports/exports, sharing and friends.
-Browse the [full endpoint list](docs/endpoints.md), [sync actions](docs/sync-actions.md)
-and [API contracts](docs/api.md).
+Additional tools cover airport boards, radar, imports/exports, sharing and friend invites.
+Browse the [full endpoint list](docs/endpoints.md), [sync actions](docs/sync-actions.md),
+[API contracts](docs/api.md) and how the tools map to [app features](docs/feature-parity.md).
 
 The 4.12 planner reads, driving preview and manual-plan lifecycle passed scoped
 live checks. Access on other accounts and entitlement requirements remain unverified. Plan deletion and avatar removal require explicit
