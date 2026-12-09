@@ -40,7 +40,7 @@ default. Account deletion is disabled.**
 | ⏱️ | Preview departure travel estimates and read/manage When to Leave plans |
 | 🧩 | 57 tools with Flighty 4.12.4 API contracts |
 | 🔐 | Your Flighty account token stays in your own setup |
-| 🐳 | Ready-to-run Docker image for Intel/AMD and Apple Silicon |
+| 🐳 | Public, ready-to-run Docker image for Intel/AMD and Apple Silicon |
 
 Core flight-management features have been live-tested, including creation,
 editing, archiving and deletion of regular and manual test flights, and reading
@@ -98,10 +98,34 @@ were verified with Flighty 4.11.1; the shortcut may change.
 
 ### 2. Connect your AI app
 
-For manual setup, install and open [Docker Desktop](https://www.docker.com/products/docker-desktop/),
-or use the Python install below. Then follow your app's guide in [Using the MCP](#using-the-mcp).
+Flighty MCP is published as a public Docker image,
+`ghcr.io/swiftyspiffy/flighty-mcp:latest`, for Intel/AMD and Apple Silicon. There is
+nothing to build and no GitHub account is needed. Install and open
+[Docker Desktop](https://www.docker.com/products/docker-desktop/), then follow your
+app's guide in [Using the MCP](#using-the-mcp). Any other MCP client that takes a
+JSON configuration can use:
+
+```json
+{
+  "mcpServers": {
+    "flighty": {
+      "command": "docker",
+      "args": [
+        "run", "--rm", "-i",
+        "-e", "FLIGHTY_TOKEN",
+        "ghcr.io/swiftyspiffy/flighty-mcp:latest",
+        "--transport", "stdio"
+      ],
+      "env": {"FLIGHTY_TOKEN": "PASTE_YOUR_FLIGHTY_TOKEN_HERE"}
+    }
+  }
+}
+```
+
 Docker downloads the image automatically the first time; keep Docker running
-while you use Flighty MCP.
+while you use Flighty MCP. `latest` follows every tested change on `main`. To stay
+on one build, replace `latest` with that build's `sha-<commit>` tag. Without
+Docker, use the [Python install](#local-without-docker) instead.
 
 ### 3. Try it
 
