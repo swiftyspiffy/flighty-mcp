@@ -72,7 +72,7 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
             "Use get_schema before constructing advanced protobuf payloads; JSON is encoded to binary protobuf. "
             "Writes are enabled by default and require explicit user intent. Account deletion is disabled by default. "
             "Core flight edits have been live-tested; additional account and integration operations have only mock coverage. "
-            "Do not delete, import, link accounts, register devices or submit bulk changes without a specific request. "
+            "Do not delete, import, link accounts, register devices, submit telemetry or submit bulk changes without a specific request. "
             "Never ask for bearer tokens in tool arguments; credentials arrive through env or request headers. "
             "Omitted optional mutation fields may clear existing values; use update_ticket to preserve known fields. "
             "Rate limits are undocumented. Use the account cache and avoid polling unnecessarily."
@@ -154,6 +154,7 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
             "cache": cache_info(snapshot),
             "writes_enabled": api.settings.allow_writes,
             "account_deletion_enabled": api.settings.allow_account_deletion,
+            "telemetry_enabled": api.settings.allow_telemetry,
         }
 
     @mcp.tool(annotations=READ)
@@ -301,13 +302,14 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
     async def apply_changes(
         changes: list[dict[str, Any]], confirm_destructive: bool = False, ctx: Context | None = None
     ) -> dict[str, Any]:
-        """Advanced sync editor for 46 of the 47 sync actions, with strict protobuf validation.
+        """Advanced sync editor supporting all 47 sync actions, with strict protobuf validation.
 
         Each object has exactly one action, plus an optional RFC3339 timestamp (generated
         if omitted). Inspect get_schema('SyncChangeRequestProto') and the action's schema
         first. Requires writes enabled. Delete/remove/revoke/bulk actions additionally
         require confirm_destructive=true, including a nested plan DELETE operation.
-        inFlightConnectivityReportAction is app device telemetry and is never submitted.
+        App telemetry actions (in-flight connectivity and MetricKit reports) are refused
+        when FLIGHTY_ALLOW_TELEMETRY=false; never send them without a specific request.
         No automatic retries or implicit empty changes.
         Omitted fields may clear values; provide a complete action when semantics are unclear.
         """
@@ -546,6 +548,11 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
                 "Read-only lookup. "
                 if endpoint.read_only
                 else "Mutating; requires FLIGHTY_ALLOW_WRITES=true. Not live-validated. "
+            )
+            + (
+                "Telemetry; refused when FLIGHTY_ALLOW_TELEMETRY=false. "
+                if endpoint.telemetry
+                else ""
             )
             + (f"payload must match get_schema('{endpoint.request}'). " if endpoint.request else "")
             + (

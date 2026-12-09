@@ -48,6 +48,7 @@ class Settings:
     user_agent: str = USER_AGENT
     allow_writes: bool = True
     allow_account_deletion: bool = False
+    allow_telemetry: bool = True
     timeout: float = 60.0
     cache_ttl: float = 120.0
     max_pages: int = 100
@@ -64,6 +65,7 @@ class Settings:
                 user_agent=os.environ.get("FLIGHTY_USER_AGENT", USER_AGENT).strip(),
                 allow_writes=env_bool("FLIGHTY_ALLOW_WRITES", default=True),
                 allow_account_deletion=env_bool("FLIGHTY_ALLOW_ACCOUNT_DELETION"),
+                allow_telemetry=env_bool("FLIGHTY_ALLOW_TELEMETRY", default=True),
                 timeout=float(os.environ.get("FLIGHTY_TIMEOUT", "60")),
                 cache_ttl=float(os.environ.get("FLIGHTY_CACHE_TTL", "120")),
                 max_pages=int(os.environ.get("FLIGHTY_MAX_PAGES", "100")),

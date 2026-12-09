@@ -3,8 +3,7 @@
 Supported endpoints, request formats and operational limitations.
 
 - [Every ordinary HTTP endpoint and its tool](endpoints.md)
-- [All 47 sync actions and their field tags](sync-actions.md); `apply_changes`
-  submits 46 of them (see [4.12.4 additions](#flighty-4124-additions))
+- [All 47 sync actions and their field tags](sync-actions.md)
 - [`schema.json`](../src/flighty_mcp/data/schema.json): 348 definitions (342 API
   definitions and six statistics-distribution definitions).
 
@@ -245,9 +244,10 @@ Flighty 4.12.4 (4909) adds two protocol changes:
   diagnostics: request/ping timings, path and radio state, Wi-Fi SSID/BSSID,
   gateway addresses, Live Activity freshness, battery and app build.
 
-The connectivity report is device telemetry. `get_schema` describes it, and Python
-callers can decode it, but `apply_changes` refuses it before sending any request,
-including within a batch. There is no dedicated tool.
+The connectivity report is app telemetry. `get_schema` describes it, and
+`apply_changes` submits it only when a call includes it; there is no dedicated tool.
+`FLIGHTY_ALLOW_TELEMETRY=false` refuses it along with the server's other telemetry
+operations (see [Telemetry](usage.md#telemetry)).
 
 The 4.12.0-to-4.12.4 comparison found no removed, renumbered or retyped field in any
 existing definition, no new or removed HTTP route, and no change to the
@@ -297,6 +297,8 @@ is mocked in the automated suite; it has not been used to validate mutations.
   Returned authentication fields are redacted and do not replace the server's
   current credential. Use the app's own CloudKit export for an existing account.
 - Telemetry is not submitted automatically, and devices are not registered automatically.
+  Set `FLIGHTY_ALLOW_TELEMETRY=false` to refuse telemetry submissions entirely
+  (see [Telemetry](usage.md#telemetry)).
 - Core flight-management mutations have passed supervised live tests. Social
   features, account deletion and additional account/integration operations have
   not been live-tested; see [validation status](testing.md#live-validation-status).

@@ -72,6 +72,10 @@ FLIGHTY_ALLOW_WRITES = "false"
 Restart your client. Account deletion remains off. On a hosted connection, the
 server owner controls whether writes are enabled.
 
+To refuse app telemetry submissions, set `FLIGHTY_ALLOW_TELEMETRY` to `"false"` the
+same way (see [Telemetry](usage.md#telemetry)). On a hosted connection, the server
+owner controls this setting too.
+
 ## If it does not connect
 
 - Confirm Docker is running. Download the image ahead of time with

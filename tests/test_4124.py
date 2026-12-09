@@ -7,7 +7,6 @@ from collections.abc import Iterator
 
 import pytest
 import respx
-from mcp.server.mcpserver.exceptions import ToolError
 
 from flighty_mcp import proto
 from flighty_mcp.client import FlightyClient
@@ -120,7 +119,7 @@ async def test_callers_cannot_supply_or_override_sent_at(client: FlightyClient) 
     assert not respx.calls
 
 
-# --- In-flight connectivity report: decodable, never submitted -------------------------
+# --- In-flight connectivity report (telemetry switch: tests/test_telemetry.py) ---------
 
 
 def test_report_action_wire_is_tag_48() -> None:
@@ -175,37 +174,22 @@ def test_report_contract_is_discoverable() -> None:
     assert proto.describe("InFlightConnectivity")["count"] == 23
 
 
-@pytest.mark.parametrize(
-    "changes",
-    [
-        [{"inFlightConnectivityReportAction": {"reportId": "r"}}],
-        # One refused action blocks the whole batch.
-        [
-            {"userFlightNoteUploadChangeAction": {"flightId": FLIGHT, "note": "x"}},
-            {"inFlightConnectivityReportAction": {}},
-        ],
-    ],
-)
-async def test_report_action_is_refused_before_any_request(
-    writer: FlightyClient, changes: list
-) -> None:
-    route = respx.post(SYNC).respond(200, content=b"", headers=PROTOBUF)
-    with pytest.raises(FlightyError, match="telemetry"):
-        await writer.apply_changes(TOKEN, changes, confirm_destructive=True)
-    assert not route.called
-
-
-async def test_report_action_is_refused_at_mcp_boundary(writer: FlightyClient) -> None:
+async def test_report_action_is_sent_by_default_through_mcp(writer: FlightyClient) -> None:
     route = respx.post(SYNC).respond(200, content=b"", headers=PROTOBUF)
     server = create_server(writer)
-    with pytest.raises(ToolError, match="telemetry"):
-        await server.call_tool(
-            "apply_changes",
-            {
-                "changes": [{"inFlightConnectivityReportAction": {"reportId": "r"}}],
-                "confirm_destructive": True,
-            },
-        )
-    assert not route.called
+    payload = {"reportId": "r", "readings": [{"atMs": "5", "ping": {"outcome": "REPLY"}}]}
+    result = await server.call_tool(
+        "apply_changes", {"changes": [{"inFlightConnectivityReportAction": payload}]}
+    )
+    assert result.structured_content["submitted_changes"] == 1
+    sent = proto.decode("SyncRequestProto", route.calls[0].request.content)["changes"][0]
+    assert sent["inFlightConnectivityReportAction"] == payload
+    assert route.calls[0].request.content.find(bytes.fromhex("8203")) != -1
     schema = await server.call_tool("get_schema", {"name": REPORT})
     assert schema.structured_content["name"] == REPORT
+
+
+async def test_report_action_still_requires_writes(client: FlightyClient) -> None:
+    with pytest.raises(FlightyError, match="Writes are disabled"):
+        await client.apply_changes(TOKEN, [{"inFlightConnectivityReportAction": {}}])
+    assert not respx.calls

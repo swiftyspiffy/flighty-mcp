@@ -23,14 +23,11 @@ import httpx
 from . import proto
 from .capabilities import capability_header, client_capabilities
 from .config import API_BASE, MIN_SYNC_INTERVAL, SCHEMA_VERSION, Settings
-from .endpoints import ENDPOINTS
-from .errors import FlightyError, WritesDisabled
+from .endpoints import ENDPOINTS, TELEMETRY_ACTIONS
+from .errors import FlightyError, TelemetryDisabled, WritesDisabled
 
 # Flighty 4.12.4 stamps every POST /v1/sync/full (bodyless download or change batch).
 SENT_AT_OPERATIONS = frozenset({"sync_account", "apply_changes"})
-# Decoded and described from the schema, but never submitted by this server: the
-# app's in-flight connectivity report is device telemetry (network, Wi-Fi, battery).
-TELEMETRY_ONLY_ACTIONS = frozenset({"inFlightConnectivityReportAction"})
 
 
 def sent_at() -> str:
@@ -174,6 +171,12 @@ class FlightyClient:
                 "Writes are disabled. Set FLIGHTY_ALLOW_WRITES=true to enable mutations."
             )
 
+    def require_telemetry(self, name: str) -> None:
+        if not self.settings.allow_telemetry:
+            raise TelemetryDisabled(
+                f"Telemetry is disabled (FLIGHTY_ALLOW_TELEMETRY=false); {name} was not sent."
+            )
+
     def _headers(self, token: str) -> dict[str, str]:
         headers = {
             "Authorization": "Bearer " + validate_token(token),
@@ -205,6 +208,8 @@ class FlightyClient:
         endpoint = ENDPOINTS[operation]
         if not endpoint.read_only:
             self.require_writes()
+        if endpoint.telemetry:
+            self.require_telemetry(operation)
         if operation == "delete_account" and not self.settings.allow_account_deletion:
             raise WritesDisabled("Account deletion is disabled separately from ordinary writes.")
         if endpoint.read_only and endpoint.request is None and payload is not None:
@@ -456,11 +461,9 @@ class FlightyClient:
                     "Every sync change needs exactly one supported action; use get_schema."
                 )
             action = actions[0]
-            if action in TELEMETRY_ONLY_ACTIONS:
-                raise FlightyError(
-                    f"{action} is app device telemetry. Its schema can be inspected, "
-                    "but this server does not submit it."
-                )
+            if action in TELEMETRY_ACTIONS:
+                # Checked for the whole batch before any request is sent.
+                self.require_telemetry(action)
             body = change[action]
             if not isinstance(body, dict):
                 raise FlightyError("Each action payload must be a JSON object.")

@@ -65,8 +65,9 @@ All 33 account-sync requests, including multi-page bodyless downloads and three
 change batches, carried `X-Flighty-Sent-At`; the flight search and subscription
 did not. A disposable upcoming regular flight was added as a tracked flight, given a
 note, had the note cleared, and was removed, with each step read back. Final
-verification found every original flight, ticket and plan unchanged. The
-connectivity-report action was refused locally without a request.
+verification found every original flight, ticket and plan unchanged. No
+connectivity report was submitted; the `FLIGHTY_ALLOW_TELEMETRY` switch is covered
+by offline tests.
 
 Clearing a note leaves an empty note record, and removing the flight does not
 delete it; no sync action deletes note records. For disposable-flight write tests,

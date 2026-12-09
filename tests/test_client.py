@@ -10,7 +10,7 @@ import respx
 
 from flighty_mcp import proto
 from flighty_mcp.capabilities import capability_header, client_capabilities
-from flighty_mcp.client import TELEMETRY_ONLY_ACTIONS, FlightyClient
+from flighty_mcp.client import FlightyClient
 from flighty_mcp.config import API_BASE, Settings
 from flighty_mcp.endpoints import ENDPOINTS
 from flighty_mcp.errors import FlightyError, WritesDisabled
@@ -227,11 +227,10 @@ async def test_account_delete_has_separate_gate(writer: FlightyClient) -> None:
 ACTIONS = [
     f for f in proto.SCHEMA["SyncChangeRequestProto"]["fields"] if f.get("oneof") == "change"
 ]
-SUBMITTABLE = [f["json_name"] for f in ACTIONS if f["json_name"] not in TELEMETRY_ONLY_ACTIONS]
 
 
-@pytest.mark.parametrize("action", SUBMITTABLE)
-async def test_all_submittable_change_actions_encode_on_correct_tag(
+@pytest.mark.parametrize("action", [f["json_name"] for f in ACTIONS])
+async def test_all_47_change_actions_encode_on_correct_tag(
     writer: FlightyClient, action: str
 ) -> None:
     route = respx.post(SYNC).respond(
@@ -261,7 +260,6 @@ async def test_all_submittable_change_actions_encode_on_correct_tag(
     encoded_body = proto.encode(typename, body)
     assert wire.endswith(varint(number * 8 + 2) + varint(len(encoded_body)) + encoded_body)
     assert len(ACTIONS) == 47
-    assert len(SUBMITTABLE) == 46
 
 
 @pytest.mark.parametrize(

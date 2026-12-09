@@ -9,3 +9,7 @@ class FlightyError(ToolError):
 
 class WritesDisabled(FlightyError):
     """A mutation was refused before making an upstream request."""
+
+
+class TelemetryDisabled(FlightyError):
+    """A telemetry submission was refused before making an upstream request."""

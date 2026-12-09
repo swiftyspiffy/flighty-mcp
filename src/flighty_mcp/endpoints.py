@@ -18,7 +18,20 @@ class Endpoint:
     json_body: bool = False
     binary_response: bool = False
     destructive: bool = False
+    telemetry: bool = False
     notes: str = "Mutation behavior has not been live-tested."
+
+
+# App-generated diagnostics and attribution, as opposed to content a person enters
+# (feedback forms, survey answers, data-issue reports). FLIGHTY_ALLOW_TELEMETRY=false
+# refuses these sync actions and every Endpoint marked telemetry=True.
+TELEMETRY_ACTIONS = frozenset(
+    {
+        "inFlightConnectivityReportAction",
+        "metricKitRawReportAction",
+        "metricKitCompressedReportAction",
+    }
+)
 
 
 ENDPOINTS = {
@@ -70,7 +83,14 @@ ENDPOINTS = {
     ),
     "get_avatar": Endpoint("GET", "/v1/user/{user_id}/avatar", True, binary_response=True),
     "upload_receipt": Endpoint("POST", "/v1/receipt", False, "ReceiptRequestProto"),
-    "submit_attribution": Endpoint("POST", "/v1/user/attribute", False, json_body=True),
+    "submit_attribution": Endpoint(
+        "POST",
+        "/v1/user/attribute",
+        False,
+        json_body=True,
+        telemetry=True,
+        notes="Apple Search Ads attribution telemetry. Mutation behavior has not been live-tested.",
+    ),
     "mark_year_in_review_viewed": Endpoint(
         "POST", "/v1/user/settings/viewedYearInReview", False, json_body=True
     ),
@@ -169,6 +189,12 @@ def catalog() -> dict[str, Any]:
     return {
         "app_contract": APP_CONTRACT,
         "operations": {name: asdict(endpoint) for name, endpoint in ENDPOINTS.items()},
+        "telemetry": {
+            "setting": "FLIGHTY_ALLOW_TELEMETRY",
+            "sync_actions": sorted(TELEMETRY_ACTIONS),
+            "operations": sorted(name for name, e in ENDPOINTS.items() if e.telemetry),
+            "notes": "Never sent automatically. When the setting is false, these are refused before any request.",
+        },
         "browser_only": {
             "tripit": {
                 "method": "GET",

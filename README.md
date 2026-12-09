@@ -177,11 +177,16 @@ Adding and editing flights are enabled by default. For read-only access, set
 The app guides above show how to pass this setting into Docker. Account deletion
 stays off unless separately enabled.
 
+This server has no telemetry of its own. A few tools can submit Flighty's app
+telemetry when asked; that is allowed by default. To refuse all of it, set
+`FLIGHTY_ALLOW_TELEMETRY=false` (see [Telemetry](docs/usage.md#telemetry)).
+
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `FLIGHTY_TOKEN` / `FLIGHTY_TOKEN_FILE` | none | Account credential for stdio; choose one |
 | `FLIGHTY_ALLOW_WRITES` | `true` | Set to `false` for read-only access |
 | `FLIGHTY_ALLOW_ACCOUNT_DELETION` | `false` | Separate account-deletion permission |
+| `FLIGHTY_ALLOW_TELEMETRY` | `true` | Set to `false` to refuse app telemetry submissions |
 | `FLIGHTY_CACHE_TTL` | `120` | Account cache lifetime in seconds |
 | `FLIGHTY_TIMEOUT` | `60` | Upstream request timeout in seconds |
 | `FLIGHTY_MAX_PAGES` | `100` | Maximum pages per account sync |
@@ -205,7 +210,7 @@ and transport flags. Keep credentials out of Git and Docker build arguments.
 | `get_when_to_leave_holidays`, `estimate_when_to_leave` | Preview departure holidays and travel estimates |
 | `list_when_to_leave_plans`, `save_when_to_leave_plan`, `change_when_to_leave_plan` | Read and manage saved departure plans |
 | `remove_profile_avatar`, `record_passport_shared` | Remove a photo or explicitly record a Passport share |
-| `apply_changes` | Advanced access to 46 sync actions (the app's connectivity telemetry is decode-only) |
+| `apply_changes` | Advanced access to all 47 sync actions |
 | `wait_for_sync` | Wait for an update notification |
 
 Additional tools cover airport boards, radar, imports/exports, sharing and friends.

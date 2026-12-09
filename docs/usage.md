@@ -67,6 +67,35 @@ number of applied edits. Full sync records and pagination cursors are omitted
 to keep MCP replies small. Read the affected notes/tickets/flights back with
 the read tools to verify the saved values before attempting another write.
 
+## Telemetry
+
+This server has no telemetry of its own. It contacts only Flighty, and only when a
+tool or resource is used. Some Flighty operations exist to upload the app's
+telemetry. The tools can submit them, and that is allowed by default. To refuse
+all of them:
+
+```bash
+export FLIGHTY_ALLOW_TELEMETRY=false
+```
+
+The setting covers every telemetry submission the server supports:
+
+| Operation | Uploads |
+| --- | --- |
+| `apply_changes` with `inFlightConnectivityReportAction` | In-flight connectivity diagnostics: request and ping timings, network path, Wi-Fi details, battery |
+| `apply_changes` with `metricKitRawReportAction` or `metricKitCompressedReportAction` | Apple MetricKit performance and diagnostic reports |
+| `submit_attribution` | An Apple Search Ads attribution token |
+
+With the setting off, these are refused before any request is made, and a batch
+that contains one is refused whole. Reads, writes and feedback you write yourself,
+such as flight data reports, search feedback and survey answers, are unaffected.
+The server never submits telemetry by itself; it is sent only when a tool call asks
+for it. Request headers that identify the client (User-Agent, client capabilities
+and `X-Flighty-Sent-At`) are part of the protocol and are always sent.
+
+`sync_account` reports the current setting as `telemetry_enabled`, and
+`get_endpoint_catalog` lists the covered operations under `telemetry`.
+
 ## Request pacing
 
 Read-only account refreshes within 60 seconds reuse the last complete snapshot,

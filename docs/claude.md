@@ -83,6 +83,9 @@ and add `-e FLIGHTY_ALLOW_WRITES` before the image name when registering the ser
 If `flighty` is already registered, update its personal configuration instead of
 adding a duplicate. See [configuration](../README.md) for other options.
 
+To refuse app telemetry submissions, pass `FLIGHTY_ALLOW_TELEMETRY=false` the same
+way (see [Telemetry](usage.md#telemetry)).
+
 ## If it does not connect
 
 - Confirm Docker is running. Download the image ahead of time with
