@@ -9,7 +9,7 @@
 ![macOS](https://img.shields.io/badge/macOS-supported-000000?logo=apple&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-supported-FCC624?logo=linux&logoColor=black)
 
-**Schema Support:** ios 4.12.4 (build 4909)
+**Schema Support:** Flighty 4.12.4 (build 4909)
 
 An unofficial MCP server for [Flighty](https://flighty.com). Let your AI assistant
 read your flights and the flights your Flighty Friends share with you, search
