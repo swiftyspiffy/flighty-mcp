@@ -127,6 +127,7 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
         Flights can include arrival_forecast and flight_connectivity when synced.
         Check arrival_forecast_expired when present. Distinguish assignedAircraft from
         predicted connectivity. Missing data is unknown.
+        For Wi-Fi or Starlink requests, use get_flight with include_connectivity=true.
         details=true also includes the full decoded user-flight record.
         """
         return await service.list_flights(
@@ -180,6 +181,7 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
         {user_id, first_name, full_name}, friend_is_traveling (false when they track it
         for someone else) and alert_tier (your alert setting for that flight, if any).
         Includes arrival_forecast and flight_connectivity when synced.
+        For Wi-Fi or Starlink requests, use get_flight with include_connectivity=true.
         These flights belong to your friends: they are read-only here, and the
         flight-editing tools only change your own flights. Date filters are YYYY-MM-DD
         in the departure airport's local timezone; airport filters accept IATA, name or
@@ -275,6 +277,7 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
         origin_kind: Literal["airport", "metro"] = "airport",
         destination_kind: Literal["airport", "metro"] = "airport",
         via: str = "",
+        include_connectivity: bool = False,
         ctx: Context | None = None,
     ) -> dict[str, Any]:
         """Search available flights by airline+number OR by origin+destination on YYYY-MM-DD.
@@ -282,6 +285,8 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
         Search alone does not add/subscribe to a flight. Discover IDs using the
         airport/airline/metro lookup tools first. Pass a numeric flight_number without
         airline prefix. Route search endpoints can be airport or metro IDs.
+        Set include_connectivity=true only when the user asks about Wi-Fi or Starlink.
+        It applies to this search only. A missing record means unknown.
         When supplied, response.flights includes arrivalForecast on individual flights
         and response.flightConnectivity maps flight IDs to connectivity records.
         """
@@ -304,17 +309,31 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
             raise FlightyError(
                 "Provide airline_id+flight_number OR origin_id+destination_id, not both."
             )
-        return await api.request("search_flights", resolve_token(ctx), payload=body)
+        return await api.request(
+            "search_flights",
+            resolve_token(ctx),
+            payload=body,
+            include_connectivity=include_connectivity,
+        )
 
     @mcp.tool(annotations=READ)
-    async def get_flight(flight_id: str, ctx: Context | None = None) -> dict[str, Any]:
+    async def get_flight(
+        flight_id: str, include_connectivity: bool = False, ctx: Context | None = None
+    ) -> dict[str, Any]:
         """Fetch a flight by UUID using the app's GET /v1/flight/{id} sharing/details response.
 
         Does not add the flight. Returns allFlights, traveler profiles, manualFlights
-        and airport status when supplied. Check flights for arrivalForecast and the
-        flightConnectivity map for assigned or predicted Wi-Fi. Account tokens are redacted.
+        and airport status when supplied. Check flights for arrivalForecast.
+        Set include_connectivity=true only when the user asks about Wi-Fi or Starlink.
+        It applies to this lookup only. In flightConnectivity distinguish assignedAircraft
+        from predicted. A missing record means unknown. Account tokens are redacted.
         """
-        return await api.request("get_flight", resolve_token(ctx), path={"flight_id": flight_id})
+        return await api.request(
+            "get_flight",
+            resolve_token(ctx),
+            path={"flight_id": flight_id},
+            include_connectivity=include_connectivity,
+        )
 
     @mcp.tool(annotations=READ)
     async def poll_flight(

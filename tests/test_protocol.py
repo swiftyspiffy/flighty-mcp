@@ -2,6 +2,7 @@
 
 import asyncio
 import sys
+from importlib.metadata import version
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -18,6 +19,7 @@ async def test_stdio_roundtrip_discovery_schema_and_resource() -> None:
     ):
         initialized = await session.initialize()
         assert initialized.server_info.name == "flighty"
+        assert initialized.server_info.version == version("flighty-mcp")
         tools = await session.list_tools()
         assert len(tools.tools) == 58
         result = await session.call_tool("get_schema", {"name": "SyncRequestProto"})

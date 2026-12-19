@@ -34,6 +34,19 @@ CLI flags `--transport`, `--host`, `--port` and `--path` override transport sett
 The API host is fixed to Flighty's HTTPS origin. Redirects are not followed and
 tools cannot supply arbitrary destination URLs.
 
+## Check in-flight Wi-Fi
+
+Ask “Check my next flight for Starlink and tell me whether the result is a
+prediction.” The assistant can use `list_flights` to find the flight, then
+call `get_flight` with `include_connectivity=true`. For a schedule search,
+pass the same option to `search_flights`. It defaults to `false` on every call.
+
+Look up the flight ID in `data.flightConnectivity` for details or
+`data.response.flightConnectivity` for search. An `assignedAircraft` record
+describes the assigned plane. A `predicted` percentage estimates the likelihood
+based on the route or subfleet. Treat a missing record as unknown. These
+lookups work with writes and telemetry disabled.
+
 ## HTTP credentials
 
 Supply `X-Flighty-Token` or `Authorization: Bearer` on each tool/resource request.

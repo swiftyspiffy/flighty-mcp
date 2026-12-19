@@ -30,7 +30,7 @@ JSON-specific operations switch Content-Type/Accept to `application/json`.
 `X-Flighty-Sent-At` is computed for each account-sync request, both bodyless
 downloads (every page) and change batches, matching the app. Callers cannot
 supply or override it, and other endpoints do not send it.
-The capability header encodes `ClientCapabilitiesProto`: generations `AIRPORT=1`
+By default the capability header encodes `ClientCapabilitiesProto` with generations `AIRPORT=1`
 and `WHEN_TO_LEAVE_PLAN=1`, with features `NON_ACTUAL_GATES`,
 `FLIGHT_CONTENT_IDS_ON_SYNC`, and `WHEN_TO_LEAVE`. Device registration and device
 sync changes default their new `capabilities` field to the same payload when the
@@ -340,8 +340,10 @@ retain the response shapes in the table above.
   standard and basic. Keep missing data distinct from a negative observation.
 - `ClientCapabilitiesProto.Feature` recognizes `FLIGHT_CONNECTIVITY = 4`.
   The default header and device payloads still use the three features listed
-  in [Transport](#transport), matching build 4919. Availability depends on
-  what Flighty returns. No connectivity request runs in the background.
+  in [Transport](#transport), matching build 4919. On `get_flight` and
+  `search_flights`, `include_connectivity=true` appends feature 4 to the header
+  for that request alone. The query, body, account sync and device registration
+  stay unchanged. There are no background lookups.
 - `RemoteArrivalForecastFlightsResponse`, `ArrivalForecastSnapshotProto`,
   `ArrivalForecastUpdateProto` and `RemoteFlightConnectivityDetailResponse`
   are discoverable with `get_schema` and decodable using `proto.decode`.

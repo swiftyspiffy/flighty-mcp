@@ -58,17 +58,20 @@ integration features also have automated/mock coverage only; see
 | Ask your assistant | What the MCP can return or change |
 | --- | --- |
 | “How often has this flight arrived late in the past 30 days?” | `list_flights` and `list_friend_flights` include `arrival_forecast` when available. The breakdown covers early and on-time arrivals, three delay categories, cancellations and diversions. |
-| “Does my flight have Starlink, or is that a prediction?” | `flight_connectivity` distinguishes an assigned aircraft’s reported status from a prediction based on a route or subfleet. Search, flight details and subscription replies also decode connectivity. |
+| “Check my next flight for Starlink. Is it confirmed or predicted?” | Flight details and search can return the assigned aircraft’s reported status or a prediction based on the route or subfleet. |
 | “Which friends have Live Activities enabled?” | `list_friends` shows `live_activity.enabled` and whether the setting follows your general preference, when available. |
 | “Reset my push alerts for Alex to the general preference.” | `change_friend_setting` resets push alerts or Live Activities independently. It can also explicitly enable or disable Live Activities for one friend. This changes your settings. |
 
 Flighty decides which data to send. A missing forecast or Wi-Fi record means
 **unknown**. When Flighty supplies an expiry time, the flight lists flag
 stale forecasts with `arrival_forecast_expired`.
-Build 4919 defines a connectivity capability but leaves it out of
-the default request. The MCP follows that behavior. These additions have
-[offline test coverage](docs/testing.md#flighty-4125-coverage). Live availability
-and friend-setting changes remain unverified.
+
+**Wi-Fi lookups are off by default**, matching Flighty iOS 4.12.5. Ask your
+assistant to check Wi-Fi or Starlink, or pass `include_connectivity=true` to
+`get_flight` or `search_flights`. This applies to one request. No account or
+device setting changes. Flight lists still show any data Flighty already sent.
+See [example prompts](docs/releases/v0.2.0.md) and
+[test coverage](docs/testing.md#flighty-4125-coverage).
 
 The update also decodes expanded in-flight diagnostics. Reading connectivity
 doesn't run network probes or submit reports. See the
@@ -328,7 +331,7 @@ Tests use synthetic fixtures and block unmocked upstream traffic. See
 
 CI publishes `ghcr.io/swiftyspiffy/flighty-mcp:latest` after checks pass on `main`.
 Images support `linux/amd64` and `linux/arm64`. Each build also has a `sha-<commit>`
-tag; version tags such as `v0.1.0` additionally publish `:0.1.0`. No Flighty
+tag. Version tags such as `v0.2.0` additionally publish `:0.2.0`. No Flighty
 credentials are needed to build or publish. See [release notes for maintainers](docs/releases.md).
 
 ## 📝 License

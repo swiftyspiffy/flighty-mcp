@@ -177,7 +177,7 @@ class FlightyClient:
                 f"Telemetry is disabled (FLIGHTY_ALLOW_TELEMETRY=false); {name} was not sent."
             )
 
-    def _headers(self, token: str) -> dict[str, str]:
+    def _headers(self, token: str, *, include_connectivity: bool = False) -> dict[str, str]:
         headers = {
             "Authorization": "Bearer " + validate_token(token),
             "Accept": "application/x-protobuf",
@@ -185,7 +185,9 @@ class FlightyClient:
             "Accept-Encoding": "gzip",
             "User-Agent": self.settings.user_agent,
             "X-Flighty-Locale": self.settings.locale,
-            "X-Flighty-Client-Capabilities": capability_header(),
+            "X-Flighty-Client-Capabilities": capability_header(
+                include_connectivity=include_connectivity
+            ),
         }
         if self.settings.build_token:
             headers["X-Flighty-Build-Token"] = self.settings.build_token
@@ -202,9 +204,12 @@ class FlightyClient:
         params: dict[str, str] | list[tuple[str, str]] | None = None,
         payload: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
+        include_connectivity: bool = False,
     ) -> dict[str, Any]:
         if operation not in ENDPOINTS:
             raise FlightyError("Unknown Flighty operation.")
+        if include_connectivity and operation not in {"get_flight", "search_flights"}:
+            raise FlightyError("include_connectivity requires get_flight or search_flights.")
         endpoint = ENDPOINTS[operation]
         if not endpoint.read_only:
             self.require_writes()
@@ -234,7 +239,7 @@ class FlightyClient:
         route = endpoint.path.format(**{key: quote(value, safe="") for key, value in parts.items()})
         if headers and set(headers) - {"If-None-Match", "X-Sync-Priority"}:
             raise FlightyError("Unsupported request header override.")
-        request_headers = self._headers(token)
+        request_headers = self._headers(token, include_connectivity=include_connectivity)
         request_headers.update(headers or {})
         if operation == "poll_flight":
             request_headers.setdefault("X-Sync-Priority", "0")

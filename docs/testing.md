@@ -16,7 +16,7 @@ mutation success proves local behavior, not Flighty's current backend semantics.
 
 ### Flighty 4.12.5 coverage
 
-The 4.12.5 (4919) checks are offline. They cover the schema version and README
+The 4.12.5 (4919) offline checks cover the schema version and README
 marker, independent wire bytes for the new tags, ZigZag signed values, optional
 zeros and oneof conflicts. Synthetic endpoint replies exercise maps versus
 single connectivity records, forecast snapshots and the two new sync variants.
@@ -25,9 +25,14 @@ preferences, cache reuse and account resources. Intercepted writes cover all
 three friend actions, including disable versus reset, invalid batches and
 disabled writes. Disabling telemetry still permits reading connectivity.
 
-No 4.12.5 test established which accounts receive forecasts or connectivity,
-or whether the live service accepts the new friend actions. Earlier live
-results below refer to the versions tested at the time.
+Intercepted flight details and search requests verify that only an explicit
+`include_connectivity=true` adds feature 4 to the header. The next default
+request uses the original header. The request body and query stay unchanged.
+
+Read-only live checks on one account returned arrival forecasts in account
+sync and Starlink predictions in flight details and search with feature 4
+enabled. Availability varies by flight. The new friend-setting actions have
+only been tested offline.
 
 ## Live validation status
 

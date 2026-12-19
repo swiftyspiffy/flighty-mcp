@@ -19,7 +19,7 @@ when a new app version ships.
 | Friends' flights in the flight list and on the map, with a friend filter | ✅ | `list_friend_flights` |
 | Flight details, status, timeline and inbound aircraft | ✅ | `get_flight`, `poll_flight`, `lookup_aircraft` |
 | Flight arrival forecasts | ✅ | `list_flights`, `list_friend_flights`, `search_flights`, `get_flight` and other replies containing a flight, when supplied |
-| Aircraft Wi-Fi status and route or subfleet predictions | ✅ | Flight lists, search, flight details, subscriptions, `poll_flight` and `get_account_records('remoteFlightConnectivity')`, when supplied |
+| Aircraft Wi-Fi status and route or subfleet predictions | ✅ | Opt in per request with `include_connectivity=true` on `get_flight` or `search_flights`. Flight lists, subscriptions, `poll_flight` and `get_account_records('remoteFlightConnectivity')` also decode supplied records. |
 | Historical forecast flight pages and connectivity detail lookup | ❌ | Response schemas are available via `get_schema`. No separate request contract was verified. |
 | Track, archive, mark as My Flight, remove | ✅ | `subscribe_flight`, `set_flight_archived`, `set_flight_mine`, `delete_flight` |
 | Manual flights | ✅ | `upsert_manual_flight` |

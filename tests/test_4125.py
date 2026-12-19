@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 from pathlib import Path
 
@@ -28,6 +29,7 @@ from .conftest import (
     mock_sync,
     sync_body,
 )
+from .test_412 import CAPABILITY_WIRE
 from .test_friends import ALEX, SAM, relation
 
 REPORT = "SyncChangeRequestProto.InFlightConnectivityReportAction"
@@ -270,6 +272,62 @@ async def test_connectivity_in_each_reply(
         assert data["flightConnectivity"] == (
             record if tool in {"subscribe_flight", "subscribe_random_flight"} else {"f": record}
         )
+
+
+async def test_connectivity_opt_in_is_limited_to_two_read_tools(client: FlightyClient) -> None:
+    tools = await create_server(client).list_tools()
+    options = {
+        tool.name: tool.input_schema["properties"]["include_connectivity"]
+        for tool in tools
+        if "include_connectivity" in tool.input_schema.get("properties", {})
+    }
+    assert set(options) == {"get_flight", "search_flights"}
+    for option in options.values():
+        assert option["type"] == "boolean" and option["default"] is False
+    with pytest.raises(FlightyError, match="include_connectivity"):
+        await client.request("sync_account", TOKEN, include_connectivity=True)
+    assert not respx.calls
+
+
+@pytest.mark.parametrize(
+    "tool,method,path,arguments,wire",
+    [
+        (
+            "get_flight",
+            "GET",
+            f"/v1/flight/{FLIGHT}",
+            {"flight_id": FLIGHT},
+            "32080a016612030a0166",
+        ),
+        (
+            "search_flights",
+            "POST",
+            "/v1/search",
+            {"departure_date": "2099-01-02", "airline_id": AIRLINE, "flight_number": "123"},
+            "120a1a080a016612030a0166",
+        ),
+    ],
+)
+async def test_connectivity_is_per_request(
+    tool: str, method: str, path: str, arguments: dict, wire: str
+) -> None:
+    server = create_server(FlightyClient(Settings(allow_writes=False, allow_telemetry=False)))
+    route = respx.route(method=method, url=API_BASE + path).respond(
+        200, content=bytes.fromhex(wire), headers=PROTOBUF
+    )
+    # Field 2 is a packed enum. Only its length and the appended feature 4 change.
+    opted_in = CAPABILITY_WIRE[:-4] + b"\x04\x01\x02\x03\x04"
+    for option in ({}, {"include_connectivity": True}, {}, {"include_connectivity": False}):
+        reply = (await server.call_tool(tool, {**arguments, **option})).structured_content
+        data = reply["data"]["response"] if tool == "search_flights" else reply["data"]
+        assert data["flightConnectivity"] == {"f": {"flightId": "f"}}
+        request = route.calls[-1].request
+        expected = opted_in if option.get("include_connectivity") else CAPABILITY_WIRE
+        header = request.headers["X-Flighty-Client-Capabilities"]
+        assert header == base64.urlsafe_b64encode(expected).decode().rstrip("=")
+        assert request.content == route.calls[0].request.content
+        assert not request.url.query
+    assert route.call_count == len(respx.calls) == 4
 
 
 async def test_flight_and_friend_views_join_data_after_pagination(client: FlightyClient) -> None:

@@ -1,4 +1,34 @@
-# Container releases
+# Releasing flighty-mcp
+
+Use independent MCP versions. A fix for the same Flighty schema can ship as
+the next MCP patch. Keep the README's **Schema Support** line tied to the
+Flighty iOS version and build.
+
+## GitHub release notes
+
+Use the title `v<MCP version> — Flighty iOS <app version> (build <number>)`.
+Keep the notes in `docs/releases/v<MCP version>.md` and publish that file as
+the release body. Follow [v0.2.0](releases/v0.2.0.md) for the format.
+
+1. **Compatibility** — Name the MCP version, matching Flighty iOS version
+   and build. Check the README and `APP_CONTRACT` against the tested build.
+2. **What changed** — Summarize user-visible changes since the previous
+   release. Flag opt-ins, changed defaults, limits and any upgrade steps.
+3. **Prompts to try** — Include copyable requests for each new user-facing
+   capability. Label prompts that write to the account. Use fictional
+   examples and distinguish estimates from confirmed data.
+
+## Publication checklist
+
+1. Update the MCP version in `pyproject.toml` and `src/flighty_mcp/__init__.py`.
+   Run `uv lock`, review the diff and run the project checks listed in the README.
+2. Push the tested commit to `main`. After CI passes, tag that same commit
+   with `v<MCP version>` and push the tag.
+3. Verify the tag build publishes the versioned image for both platforms.
+   Publish the GitHub release from that tag using the reviewed title and
+   notes. Check the published release, version and image.
+
+## Container releases
 
 The CI workflow publishes `ghcr.io/swiftyspiffy/flighty-mcp` only after the lint,
 type, Python test matrix and container checks pass. Pull requests never publish.
@@ -10,10 +40,9 @@ Published platforms: `linux/amd64` and `linux/arm64`.
 | Trigger | Image tags |
 | --- | --- |
 | Push to `main`, or manually run CI on `main` | `latest`, `sha-<full commit>` |
-| Push a version tag, for example `v0.1.0` | `0.1.0`, `sha-<full commit>`; stable versions also update `latest` |
+| Push a version tag, for example `v0.2.0` | `0.2.0`, `sha-<full commit>` and `latest` for stable versions |
 
-Before creating a version tag, update the package version in `pyproject.toml` and
-refresh `uv.lock`. The container workflow does not create Git tags or GitHub releases.
+The container workflow does not create Git tags or GitHub releases.
 
 ## First publication
 
