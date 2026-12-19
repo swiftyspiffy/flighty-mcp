@@ -2250,6 +2250,33 @@
         "optional": false,
         "type": "SyncChangeRequestProto.InFlightConnectivityReportAction",
         "oneof": "change"
+      },
+      {
+        "number": 50,
+        "name": "connectedFriendPushSettingResetAction",
+        "json_name": "connectedFriendPushSettingResetAction",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.ConnectedFriendPushSettingResetAction",
+        "oneof": "change"
+      },
+      {
+        "number": 51,
+        "name": "connectedFriendLiveActivitySettingResetAction",
+        "json_name": "connectedFriendLiveActivitySettingResetAction",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.ConnectedFriendLiveActivitySettingResetAction",
+        "oneof": "change"
+      },
+      {
+        "number": 53,
+        "name": "connectedFriendLiveActivitySettingChangeAction",
+        "json_name": "connectedFriendLiveActivitySettingChangeAction",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.ConnectedFriendLiveActivitySettingChangeAction",
+        "oneof": "change"
       }
     ]
   },
@@ -2577,6 +2604,22 @@
         "repeated": false,
         "optional": true,
         "type": "uint32"
+      },
+      {
+        "number": 13,
+        "name": "dnsProbesAttempted",
+        "json_name": "dnsProbesAttempted",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 14,
+        "name": "dnsProbesSucceeded",
+        "json_name": "dnsProbesSucceeded",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
       }
     ]
   },
@@ -2651,6 +2694,15 @@
         "repeated": false,
         "optional": true,
         "type": "uint32"
+      },
+      {
+        "number": 10,
+        "name": "dnsProbe",
+        "json_name": "dnsProbe",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.DnsProbe",
+        "oneof": "kind"
       }
     ]
   },
@@ -2800,6 +2852,14 @@
         "repeated": false,
         "optional": true,
         "type": "string"
+      },
+      {
+        "number": 19,
+        "name": "unsatisfiedReason",
+        "json_name": "unsatisfiedReason",
+        "repeated": false,
+        "optional": true,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Connection.UnsatisfiedReason"
       }
     ]
   },
@@ -2917,7 +2977,7 @@
         "json_name": "errorCode",
         "repeated": false,
         "optional": true,
-        "type": "int32"
+        "type": "sint32"
       },
       {
         "number": 15,
@@ -2941,7 +3001,7 @@
         "json_name": "streamErrorDomain",
         "repeated": false,
         "optional": true,
-        "type": "int32"
+        "type": "sint32"
       },
       {
         "number": 18,
@@ -2949,7 +3009,7 @@
         "json_name": "streamErrorCode",
         "repeated": false,
         "optional": true,
-        "type": "int32"
+        "type": "sint32"
       },
       {
         "number": 19,
@@ -2982,6 +3042,38 @@
         "repeated": false,
         "optional": true,
         "type": "bool"
+      },
+      {
+        "number": 23,
+        "name": "plainResponseKind",
+        "json_name": "plainResponseKind",
+        "repeated": false,
+        "optional": true,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Request.PlainResponseKind"
+      },
+      {
+        "number": 24,
+        "name": "clientPrefix",
+        "json_name": "clientPrefix",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 25,
+        "name": "edgeTcpRttMs",
+        "json_name": "edgeTcpRttMs",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 26,
+        "name": "edgeQuicRttMs",
+        "json_name": "edgeQuicRttMs",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
       }
     ]
   },
@@ -3061,7 +3153,15 @@
         "json_name": "errorCode",
         "repeated": false,
         "optional": true,
-        "type": "int32"
+        "type": "sint32"
+      },
+      {
+        "number": 11,
+        "name": "ttl",
+        "json_name": "ttl",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
       }
     ]
   },
@@ -6654,6 +6754,15 @@
         "optional": false,
         "type": "map",
         "value_type": "RemoteMiniAirportStatus"
+      },
+      {
+        "number": 6,
+        "name": "flightConnectivity",
+        "json_name": "flightConnectivity",
+        "repeated": true,
+        "optional": false,
+        "type": "map",
+        "value_type": "RemoteFlightConnectivity"
       }
     ]
   },
@@ -7976,6 +8085,14 @@
         "repeated": false,
         "optional": false,
         "type": "string"
+      },
+      {
+        "number": 22,
+        "name": "arrivalForecast",
+        "json_name": "arrivalForecast",
+        "repeated": false,
+        "optional": true,
+        "type": "ArrivalForecastProto"
       }
     ]
   },
@@ -10872,6 +10989,15 @@
         "optional": false,
         "type": "map",
         "value_type": "bool"
+      },
+      {
+        "number": 3,
+        "name": "flightConnectivity",
+        "json_name": "flightConnectivity",
+        "repeated": true,
+        "optional": false,
+        "type": "map",
+        "value_type": "RemoteFlightConnectivity"
       }
     ]
   },
@@ -10901,6 +11027,15 @@
         "repeated": true,
         "optional": false,
         "type": "RemoteUserManualFlight"
+      },
+      {
+        "number": 4,
+        "name": "flightConnectivity",
+        "json_name": "flightConnectivity",
+        "repeated": true,
+        "optional": false,
+        "type": "map",
+        "value_type": "RemoteFlightConnectivity"
       }
     ]
   },
@@ -10930,6 +11065,14 @@
         "repeated": true,
         "optional": false,
         "type": "RemoteConnectionSteps"
+      },
+      {
+        "number": 4,
+        "name": "flightConnectivity",
+        "json_name": "flightConnectivity",
+        "repeated": false,
+        "optional": true,
+        "type": "RemoteFlightConnectivity"
       }
     ]
   },
@@ -11219,6 +11362,24 @@
         "repeated": false,
         "optional": false,
         "type": "RemoteWhenToLeavePlan",
+        "oneof": "data"
+      },
+      {
+        "number": 28,
+        "name": "remoteConnectedFriendLiveActivitySetting",
+        "json_name": "remoteConnectedFriendLiveActivitySetting",
+        "repeated": false,
+        "optional": false,
+        "type": "RemoteConnectedFriendLiveActivitySetting",
+        "oneof": "data"
+      },
+      {
+        "number": 29,
+        "name": "remoteFlightConnectivity",
+        "json_name": "remoteFlightConnectivity",
+        "repeated": false,
+        "optional": false,
+        "type": "RemoteFlightConnectivity",
         "oneof": "data"
       }
     ]
@@ -12887,7 +13048,8 @@
       "FEATURE_UNSPECIFIED": 0,
       "NON_ACTUAL_GATES": 1,
       "FLIGHT_CONTENT_IDS_ON_SYNC": 2,
-      "WHEN_TO_LEAVE": 3
+      "WHEN_TO_LEAVE": 3,
+      "FLIGHT_CONNECTIVITY": 4
     }
   },
   "CLIUserStatsDistributionsProto": {
@@ -13050,6 +13212,1067 @@
         "repeated": false,
         "optional": true,
         "type": "CLIUserStatsDistributionsProto.MetricThresholds"
+      }
+    ]
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Connection.UnsatisfiedReason": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN_UNSATISFIED_REASON": 0,
+      "NOT_AVAILABLE": 1,
+      "CELLULAR_DENIED": 2,
+      "WIFI_DENIED": 3,
+      "LOCAL_NETWORK_DENIED": 4,
+      "VPN_INACTIVE": 5
+    }
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Request.PlainResponseKind": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN_PLAIN_RESPONSE_KIND": 0,
+      "EXPECTED_BODY": 1,
+      "HTTP_REDIRECT": 2,
+      "HTML_META_REFRESH": 3,
+      "HTML_OTHER": 4,
+      "NON_HTML_OTHER": 5
+    }
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.DnsProbe": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "outcome",
+        "json_name": "outcome",
+        "repeated": false,
+        "optional": false,
+        "type": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.DnsProbe.Outcome"
+      },
+      {
+        "number": 2,
+        "name": "rttMs",
+        "json_name": "rttMs",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 3,
+        "name": "errorCode",
+        "json_name": "errorCode",
+        "repeated": false,
+        "optional": true,
+        "type": "sint32"
+      }
+    ]
+  },
+  "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.DnsProbe.Outcome": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN_DNS_PROBE_OUTCOME": 0,
+      "SENTINEL_MATCH": 1,
+      "WRONG_ADDRESS_PRIVATE": 2,
+      "WRONG_ADDRESS_PUBLIC": 3,
+      "NEGATIVE_REPLY": 4,
+      "TIMEOUT": 5,
+      "ERROR": 6
+    }
+  },
+  "SyncChangeRequestProto.ConnectedFriendPushSettingResetAction": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "followedUserId",
+        "json_name": "followedUserId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      }
+    ]
+  },
+  "SyncChangeRequestProto.ConnectedFriendLiveActivitySettingResetAction": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "followedUserId",
+        "json_name": "followedUserId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      }
+    ]
+  },
+  "SyncChangeRequestProto.ConnectedFriendLiveActivitySettingChangeAction": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "followedUserId",
+        "json_name": "followedUserId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 2,
+        "name": "enabled",
+        "json_name": "enabled",
+        "repeated": false,
+        "optional": false,
+        "type": "bool"
+      }
+    ]
+  },
+  "RemoteArrivalForecastFlightsResponse": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "flightId",
+        "json_name": "flightId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 2,
+        "name": "forecast",
+        "json_name": "forecast",
+        "repeated": false,
+        "optional": true,
+        "type": "ArrivalForecastProto"
+      },
+      {
+        "number": 3,
+        "name": "period",
+        "json_name": "period",
+        "repeated": false,
+        "optional": false,
+        "type": "ForecastPeriodProto"
+      },
+      {
+        "number": 4,
+        "name": "flights",
+        "json_name": "flights",
+        "repeated": true,
+        "optional": false,
+        "type": "RemoteArrivalForecastFlightsResponse.Entry"
+      },
+      {
+        "number": 5,
+        "name": "total",
+        "json_name": "total",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 6,
+        "name": "nextPageToken",
+        "json_name": "nextPageToken",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 7,
+        "name": "status",
+        "json_name": "status",
+        "repeated": false,
+        "optional": false,
+        "type": "RemoteArrivalForecastFlightsResponse.Status"
+      }
+    ]
+  },
+  "RemoteArrivalForecastFlightsResponse.Status": {
+    "kind": "enum",
+    "values": {
+      "STATUS_UNSPECIFIED": 0,
+      "READY": 1,
+      "FORECAST_UNAVAILABLE": 2,
+      "SNAPSHOT_EXPIRED": 3,
+      "SELECTION_CHANGED": 4
+    }
+  },
+  "RemoteArrivalForecastFlightsResponse.Entry": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "observation",
+        "json_name": "observation",
+        "repeated": false,
+        "optional": true,
+        "type": "ForecastObservationProto"
+      },
+      {
+        "number": 2,
+        "name": "flight",
+        "json_name": "flight",
+        "repeated": false,
+        "optional": true,
+        "type": "RemoteFlight"
+      }
+    ]
+  },
+  "RemoteConnectedFriendLiveActivitySetting": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "id",
+        "json_name": "id",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 2,
+        "name": "userId",
+        "json_name": "userId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 3,
+        "name": "followedUserId",
+        "json_name": "followedUserId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 4,
+        "name": "enabled",
+        "json_name": "enabled",
+        "repeated": false,
+        "optional": false,
+        "type": "bool"
+      },
+      {
+        "number": 5,
+        "name": "isDefault",
+        "json_name": "isDefault",
+        "repeated": false,
+        "optional": false,
+        "type": "bool"
+      },
+      {
+        "number": 6,
+        "name": "created",
+        "json_name": "created",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 7,
+        "name": "updated",
+        "json_name": "updated",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 8,
+        "name": "deleted",
+        "json_name": "deleted",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      }
+    ]
+  },
+  "RemoteConnectivityProvider": {
+    "kind": "enum",
+    "values": {
+      "REMOTE_CONNECTIVITY_PROVIDER_UNSPECIFIED": 0,
+      "REMOTE_CONNECTIVITY_PROVIDER_STARLINK": 1
+    }
+  },
+  "RemoteConnectivityQualityTier": {
+    "kind": "enum",
+    "values": {
+      "REMOTE_CONNECTIVITY_QUALITY_TIER_UNSPECIFIED": 0,
+      "REMOTE_CONNECTIVITY_QUALITY_TIER_HIGH_SPEED": 1,
+      "REMOTE_CONNECTIVITY_QUALITY_TIER_STANDARD": 2,
+      "REMOTE_CONNECTIVITY_QUALITY_TIER_BASIC": 3
+    }
+  },
+  "RemoteConnectivityPredictionBasis": {
+    "kind": "enum",
+    "values": {
+      "REMOTE_CONNECTIVITY_PREDICTION_BASIS_UNSPECIFIED": 0,
+      "REMOTE_CONNECTIVITY_PREDICTION_BASIS_ROUTE": 1,
+      "REMOTE_CONNECTIVITY_PREDICTION_BASIS_SUBFLEET": 2
+    }
+  },
+  "RemoteFlightConnectivity": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "flightId",
+        "json_name": "flightId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 2,
+        "name": "manifestVersion",
+        "json_name": "manifestVersion",
+        "repeated": false,
+        "optional": false,
+        "type": "int64"
+      },
+      {
+        "number": 3,
+        "name": "updated",
+        "json_name": "updated",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 4,
+        "name": "deleted",
+        "json_name": "deleted",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 5,
+        "name": "assignedAircraft",
+        "json_name": "assignedAircraft",
+        "repeated": false,
+        "optional": false,
+        "type": "RemoteFlightConnectivity.AssignedAircraft",
+        "oneof": "state"
+      },
+      {
+        "number": 6,
+        "name": "predicted",
+        "json_name": "predicted",
+        "repeated": false,
+        "optional": false,
+        "type": "RemoteFlightConnectivity.Predicted",
+        "oneof": "state"
+      },
+      {
+        "number": 7,
+        "name": "lookbackDays",
+        "json_name": "lookbackDays",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      }
+    ]
+  },
+  "RemoteFlightConnectivity.AssignedAircraft": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "provider",
+        "json_name": "provider",
+        "repeated": false,
+        "optional": false,
+        "type": "RemoteConnectivityProvider"
+      },
+      {
+        "number": 2,
+        "name": "qualityTier",
+        "json_name": "qualityTier",
+        "repeated": false,
+        "optional": true,
+        "type": "RemoteConnectivityQualityTier"
+      },
+      {
+        "number": 3,
+        "name": "status",
+        "json_name": "status",
+        "repeated": false,
+        "optional": false,
+        "type": "RemoteFlightConnectivity.AssignedAircraft.Status"
+      },
+      {
+        "number": 4,
+        "name": "tailNumber",
+        "json_name": "tailNumber",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 5,
+        "name": "observedFlightCount",
+        "json_name": "observedFlightCount",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 6,
+        "name": "confirmedFlightCount",
+        "json_name": "confirmedFlightCount",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      }
+    ]
+  },
+  "RemoteFlightConnectivity.AssignedAircraft.Status": {
+    "kind": "enum",
+    "values": {
+      "UNKNOWN": 0,
+      "YES": 1,
+      "NO": 2
+    }
+  },
+  "RemoteFlightConnectivity.Predicted": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "provider",
+        "json_name": "provider",
+        "repeated": false,
+        "optional": false,
+        "type": "RemoteConnectivityProvider"
+      },
+      {
+        "number": 2,
+        "name": "qualityTier",
+        "json_name": "qualityTier",
+        "repeated": false,
+        "optional": true,
+        "type": "RemoteConnectivityQualityTier"
+      },
+      {
+        "number": 3,
+        "name": "predictedPercent",
+        "json_name": "predictedPercent",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 4,
+        "name": "basis",
+        "json_name": "basis",
+        "repeated": false,
+        "optional": false,
+        "type": "RemoteConnectivityPredictionBasis"
+      },
+      {
+        "number": 5,
+        "name": "sampleFlightCount",
+        "json_name": "sampleFlightCount",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 6,
+        "name": "equippedSampleCount",
+        "json_name": "equippedSampleCount",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 7,
+        "name": "confirmedTailCount",
+        "json_name": "confirmedTailCount",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 8,
+        "name": "totalObservedTailCount",
+        "json_name": "totalObservedTailCount",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      }
+    ]
+  },
+  "RemoteFlightConnectivityDetailResponse": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "flightId",
+        "json_name": "flightId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 2,
+        "name": "manifestVersion",
+        "json_name": "manifestVersion",
+        "repeated": false,
+        "optional": false,
+        "type": "int64"
+      },
+      {
+        "number": 3,
+        "name": "provider",
+        "json_name": "provider",
+        "repeated": false,
+        "optional": false,
+        "type": "RemoteConnectivityProvider"
+      },
+      {
+        "number": 4,
+        "name": "qualityTier",
+        "json_name": "qualityTier",
+        "repeated": false,
+        "optional": true,
+        "type": "RemoteConnectivityQualityTier"
+      },
+      {
+        "number": 5,
+        "name": "recentFlights",
+        "json_name": "recentFlights",
+        "repeated": true,
+        "optional": false,
+        "type": "RemoteFlightConnectivityDetailResponse.SampleFlight"
+      },
+      {
+        "number": 6,
+        "name": "predictionBasis",
+        "json_name": "predictionBasis",
+        "repeated": false,
+        "optional": false,
+        "type": "RemoteConnectivityPredictionBasis"
+      },
+      {
+        "number": 7,
+        "name": "sampleFlightCount",
+        "json_name": "sampleFlightCount",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 8,
+        "name": "equippedSampleCount",
+        "json_name": "equippedSampleCount",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 9,
+        "name": "assignedAircraft",
+        "json_name": "assignedAircraft",
+        "repeated": false,
+        "optional": true,
+        "type": "RemoteFlightConnectivityDetailResponse.AssignedAircraftDetail"
+      },
+      {
+        "number": 10,
+        "name": "lookbackDays",
+        "json_name": "lookbackDays",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 11,
+        "name": "confirmedTailCount",
+        "json_name": "confirmedTailCount",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      },
+      {
+        "number": 12,
+        "name": "totalObservedTailCount",
+        "json_name": "totalObservedTailCount",
+        "repeated": false,
+        "optional": true,
+        "type": "uint32"
+      }
+    ]
+  },
+  "RemoteFlightConnectivityDetailResponse.SampleFlight": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "flightId",
+        "json_name": "flightId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 2,
+        "name": "marketingAirlineId",
+        "json_name": "marketingAirlineId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 3,
+        "name": "flightNumber",
+        "json_name": "flightNumber",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 4,
+        "name": "originAirportId",
+        "json_name": "originAirportId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 5,
+        "name": "destinationAirportId",
+        "json_name": "destinationAirportId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 6,
+        "name": "departureTime",
+        "json_name": "departureTime",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 7,
+        "name": "tailNumber",
+        "json_name": "tailNumber",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 8,
+        "name": "aircraftTypeCode",
+        "json_name": "aircraftTypeCode",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 9,
+        "name": "status",
+        "json_name": "status",
+        "repeated": false,
+        "optional": false,
+        "type": "RemoteFlightConnectivity.AssignedAircraft.Status"
+      },
+      {
+        "number": 10,
+        "name": "provider",
+        "json_name": "provider",
+        "repeated": false,
+        "optional": false,
+        "type": "RemoteConnectivityProvider"
+      },
+      {
+        "number": 11,
+        "name": "qualityTier",
+        "json_name": "qualityTier",
+        "repeated": false,
+        "optional": true,
+        "type": "RemoteConnectivityQualityTier"
+      }
+    ]
+  },
+  "RemoteFlightConnectivityDetailResponse.AssignedAircraftDetail": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "status",
+        "json_name": "status",
+        "repeated": false,
+        "optional": false,
+        "type": "RemoteFlightConnectivity.AssignedAircraft.Status"
+      },
+      {
+        "number": 2,
+        "name": "tailNumber",
+        "json_name": "tailNumber",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 3,
+        "name": "aircraftTypeCode",
+        "json_name": "aircraftTypeCode",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 4,
+        "name": "observedFlightCount",
+        "json_name": "observedFlightCount",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 5,
+        "name": "confirmedFlightCount",
+        "json_name": "confirmedFlightCount",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 6,
+        "name": "firstSeen",
+        "json_name": "firstSeen",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 7,
+        "name": "lastConfirmed",
+        "json_name": "lastConfirmed",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 8,
+        "name": "firstChecked",
+        "json_name": "firstChecked",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 9,
+        "name": "lastChecked",
+        "json_name": "lastChecked",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 10,
+        "name": "lastFlight",
+        "json_name": "lastFlight",
+        "repeated": false,
+        "optional": true,
+        "type": "RemoteFlightConnectivityDetailResponse.SampleFlight"
+      }
+    ]
+  },
+  "ForecastPeriodProto": {
+    "kind": "enum",
+    "values": {
+      "FORECAST_PERIOD_UNSPECIFIED": 0,
+      "DAYS_7": 1,
+      "DAYS_30": 2,
+      "DAYS_60": 3
+    }
+  },
+  "ForecastBucketProto": {
+    "kind": "enum",
+    "values": {
+      "FORECAST_BUCKET_UNSPECIFIED": 0,
+      "EARLY": 1,
+      "ONTIME": 2,
+      "LATE15": 3,
+      "LATE30": 4,
+      "LATE45": 5,
+      "CANCELLED": 6,
+      "DIVERTED": 7
+    }
+  },
+  "ArrivalForecastProto": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "snapshotId",
+        "json_name": "snapshotId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 2,
+        "name": "calculatedAt",
+        "json_name": "calculatedAt",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 3,
+        "name": "expiresAt",
+        "json_name": "expiresAt",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 4,
+        "name": "periods",
+        "json_name": "periods",
+        "repeated": true,
+        "optional": false,
+        "type": "ForecastPeriodRatingProto"
+      }
+    ]
+  },
+  "ForecastPeriodRatingProto": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "period",
+        "json_name": "period",
+        "repeated": false,
+        "optional": false,
+        "type": "ForecastPeriodProto"
+      },
+      {
+        "number": 2,
+        "name": "startsAt",
+        "json_name": "startsAt",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 3,
+        "name": "endsAt",
+        "json_name": "endsAt",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 4,
+        "name": "rating",
+        "json_name": "rating",
+        "repeated": false,
+        "optional": true,
+        "type": "ForecastRatingProto"
+      }
+    ]
+  },
+  "ForecastRatingProto": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "early",
+        "json_name": "early",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 2,
+        "name": "ontime",
+        "json_name": "ontime",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 3,
+        "name": "late15",
+        "json_name": "late15",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 4,
+        "name": "late30",
+        "json_name": "late30",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 5,
+        "name": "late45",
+        "json_name": "late45",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 6,
+        "name": "cancelled",
+        "json_name": "cancelled",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 7,
+        "name": "diverted",
+        "json_name": "diverted",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 8,
+        "name": "delayMean",
+        "json_name": "delayMean",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      }
+    ]
+  },
+  "ForecastObservationProto": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "flightId",
+        "json_name": "flightId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 2,
+        "name": "scheduledDeparture",
+        "json_name": "scheduledDeparture",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 3,
+        "name": "bucket",
+        "json_name": "bucket",
+        "repeated": false,
+        "optional": false,
+        "type": "ForecastBucketProto"
+      },
+      {
+        "number": 4,
+        "name": "arrivalDelayMinutes",
+        "json_name": "arrivalDelayMinutes",
+        "repeated": false,
+        "optional": true,
+        "type": "sint32"
+      }
+    ]
+  },
+  "ArrivalForecastSnapshotProto": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "forecast",
+        "json_name": "forecast",
+        "repeated": false,
+        "optional": true,
+        "type": "ArrivalForecastProto"
+      },
+      {
+        "number": 2,
+        "name": "airlineId",
+        "json_name": "airlineId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 3,
+        "name": "flightNumber",
+        "json_name": "flightNumber",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 4,
+        "name": "departureAirportId",
+        "json_name": "departureAirportId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 5,
+        "name": "arrivalAirportId",
+        "json_name": "arrivalAirportId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 6,
+        "name": "departureTimeNanos",
+        "json_name": "departureTimeNanos",
+        "repeated": false,
+        "optional": false,
+        "type": "uint64"
+      },
+      {
+        "number": 7,
+        "name": "observations",
+        "json_name": "observations",
+        "repeated": true,
+        "optional": false,
+        "type": "ForecastObservationProto"
+      }
+    ]
+  },
+  "ArrivalForecastUpdateProto": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "calculatedAt",
+        "json_name": "calculatedAt",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 2,
+        "name": "forecast",
+        "json_name": "forecast",
+        "repeated": false,
+        "optional": false,
+        "type": "ArrivalForecastProto",
+        "oneof": "change"
+      },
+      {
+        "number": 3,
+        "name": "clear",
+        "json_name": "clear",
+        "repeated": false,
+        "optional": false,
+        "type": "bool",
+        "oneof": "change"
       }
     ]
   }

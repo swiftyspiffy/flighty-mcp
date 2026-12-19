@@ -11,6 +11,7 @@ from . import proto
 
 def client_capabilities() -> dict[str, Any]:
     """Return a fresh payload for both HTTP negotiation and device updates."""
+    # Build 4919 defines FLIGHT_CONNECTIVITY (4) but omits it from the default list.
     return {
         "generations": {"AIRPORT": 1, "WHEN_TO_LEAVE_PLAN": 1},
         "features": ["NON_ACTUAL_GATES", "FLIGHT_CONTENT_IDS_ON_SYNC", "WHEN_TO_LEAVE"],

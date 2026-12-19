@@ -124,6 +124,9 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
         Date filters are YYYY-MM-DD in the departure airport's local timezone. Airport
         filters accept IATA, name or ID text. Sorted by departure time, earliest first.
         Pagination is local after a complete, cached, bodyless account sync. limit 1..200.
+        Flights can include arrival_forecast and flight_connectivity when synced.
+        Check arrival_forecast_expired when present. Distinguish assignedAircraft from
+        predicted connectivity. Missing data is unknown.
         details=true also includes the full decoded user-flight record.
         """
         return await service.list_flights(
@@ -147,9 +150,10 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
 
         Each friend has user_id, first_name, full_name, sharing_with_you (they share
         their flights with you), you_share_with_them, manage-access grants in each
-        direction, your alert settings for them, and counts of the flights they share
-        (upcoming and total). Use list_friend_flights to see those flights. Read-only;
-        uses the cached, bodyless account sync.
+        direction, your alert settings and counts of shared flights (upcoming and total).
+        When synced, live_activity shows enabled and uses_general_preference. An absent
+        setting is unknown. Use list_friend_flights to see shared flights.
+        Read-only. Uses the cached, bodyless account sync.
         """
         return await service.list_friends(resolve_token(ctx), refresh=refresh)
 
@@ -175,6 +179,7 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
         when='past' or 'all' for their history. Each flight includes friend
         {user_id, first_name, full_name}, friend_is_traveling (false when they track it
         for someone else) and alert_tier (your alert setting for that flight, if any).
+        Includes arrival_forecast and flight_connectivity when synced.
         These flights belong to your friends: they are read-only here, and the
         flight-editing tools only change your own flights. Date filters are YYYY-MM-DD
         in the departure airport's local timezone; airport filters accept IATA, name or
@@ -223,8 +228,10 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
     ) -> dict[str, Any]:
         """Read a sync category: tickets, notes, subscriptions, profile, friends, favorites, settings, etc.
 
-        Discover category names with get_schema('SyncResponseData'). Excludes deletion
-        markers; flight categories are restricted to this account. Token/secret/receipt
+        Discover category names with get_schema('SyncResponseData'), including
+        remoteFlightConnectivity and remoteConnectedFriendLiveActivitySetting.
+        Excludes deletion markers. User flights, departure plans and friend Live
+        Activity preferences are restricted to this account. Token/secret/receipt
         fields are redacted. limit 1..200. No outgoing account changes are sent.
         """
         return await service.account_records(
@@ -275,6 +282,8 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
         Search alone does not add/subscribe to a flight. Discover IDs using the
         airport/airline/metro lookup tools first. Pass a numeric flight_number without
         airline prefix. Route search endpoints can be airport or metro IDs.
+        When supplied, response.flights includes arrivalForecast on individual flights
+        and response.flightConnectivity maps flight IDs to connectivity records.
         """
         try:
             datetime.strptime(departure_date, "%Y-%m-%d")
@@ -302,7 +311,8 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
         """Fetch a flight by UUID using the app's GET /v1/flight/{id} sharing/details response.
 
         Does not add the flight. Returns allFlights, traveler profiles, manualFlights
-        and airport-status data when supplied by the server; account tokens are redacted.
+        and airport status when supplied. Check flights for arrivalForecast and the
+        flightConnectivity map for assigned or predicted Wi-Fi. Account tokens are redacted.
         """
         return await api.request("get_flight", resolve_token(ctx), path={"flight_id": flight_id})
 
@@ -335,6 +345,7 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
 
         Mutating, requires writes enabled. is_passenger=true marks it as your flight;
         false tracks someone else's flight. Sends the app's is_passenger query string.
+        The reply can include a single flightConnectivity record.
         """
         return await api.request(
             "subscribe_flight",
@@ -358,12 +369,13 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
     async def apply_changes(
         changes: list[dict[str, Any]], confirm_destructive: bool = False, ctx: Context | None = None
     ) -> dict[str, Any]:
-        """Advanced sync editor supporting all 47 sync actions, with strict protobuf validation.
+        """Advanced sync editor supporting all 50 sync actions, with strict protobuf validation.
 
         Each object has exactly one action, plus an optional RFC3339 timestamp (generated
         if omitted). Inspect get_schema('SyncChangeRequestProto') and the action's schema
         first. Requires writes enabled. Delete/remove/revoke/bulk actions additionally
         require confirm_destructive=true, including a nested plan DELETE operation.
+        For friend push resets and Live Activity changes, prefer change_friend_setting.
         App telemetry actions (in-flight connectivity and MetricKit reports) are refused
         when FLIGHTY_ALLOW_TELEMETRY=false; never send them without a specific request.
         No automatic retries or implicit empty changes.
@@ -372,6 +384,31 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
         return await api.apply_changes(
             resolve_token(ctx), changes, confirm_destructive=confirm_destructive
         )
+
+    @mcp.tool(annotations=WRITE)
+    async def change_friend_setting(
+        friend_user_id: str,
+        action: Literal[
+            "enable_live_activity", "disable_live_activity", "reset_live_activity", "reset_push"
+        ],
+        ctx: Context | None = None,
+    ) -> dict[str, Any]:
+        """Change your own preferences for one Flighty Friend. Requires writes enabled.
+
+        Pass the friend's user_id from list_friends. Enable or disable Live Activities,
+        or reset just Live Activities or just push alerts to your general preference.
+        Only change a setting on explicit request. Read it back with list_friends.
+        These sync actions have offline test coverage only.
+        """
+        body: dict[str, Any] = {"followedUserId": friend_user_id}
+        if action == "reset_push":
+            name = "connectedFriendPushSettingResetAction"
+        elif action == "reset_live_activity":
+            name = "connectedFriendLiveActivitySettingResetAction"
+        else:
+            name = "connectedFriendLiveActivitySettingChangeAction"
+            body["enabled"] = action == "enable_live_activity"
+        return await api.apply_changes(resolve_token(ctx), [{name: body}])
 
     @mcp.tool(annotations=READ)
     async def list_when_to_leave_plans(

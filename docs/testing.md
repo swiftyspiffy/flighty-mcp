@@ -14,6 +14,21 @@ deletion-marker handling, caches, current-state ticket merges, file permissions,
 credential import, MCP discovery/resources and HTTP credential propagation. Mocked
 mutation success proves local behavior, not Flighty's current backend semantics.
 
+### Flighty 4.12.5 coverage
+
+The 4.12.5 (4919) checks are offline. They cover the schema version and README
+marker, independent wire bytes for the new tags, ZigZag signed values, optional
+zeros and oneof conflicts. Synthetic endpoint replies exercise maps versus
+single connectivity records, forecast snapshots and the two new sync variants.
+Multi-page tests cover shared and manual flights, deletion markers, caller-owned
+preferences, cache reuse and account resources. Intercepted writes cover all
+three friend actions, including disable versus reset, invalid batches and
+disabled writes. Disabling telemetry still permits reading connectivity.
+
+No 4.12.5 test established which accounts receive forecasts or connectivity,
+or whether the live service accepts the new friend actions. Earlier live
+results below refer to the versions tested at the time.
+
 ## Live validation status
 
 Core flight-management functionality passed supervised live tests on disposable

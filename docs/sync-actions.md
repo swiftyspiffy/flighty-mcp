@@ -47,3 +47,6 @@
 | `whenToLeavePlanChangeAction` | 46 | `SyncChangeRequestProto.WhenToLeavePlanChangeAction` |
 | `passportSharedAction` | 47 | `SyncChangeRequestProto.PassportSharedAction` |
 | `inFlightConnectivityReportAction` | 48 | `SyncChangeRequestProto.InFlightConnectivityReportAction` |
+| `connectedFriendPushSettingResetAction` | 50 | `SyncChangeRequestProto.ConnectedFriendPushSettingResetAction` |
+| `connectedFriendLiveActivitySettingResetAction` | 51 | `SyncChangeRequestProto.ConnectedFriendLiveActivitySettingResetAction` |
+| `connectedFriendLiveActivitySettingChangeAction` | 53 | `SyncChangeRequestProto.ConnectedFriendLiveActivitySettingChangeAction` |

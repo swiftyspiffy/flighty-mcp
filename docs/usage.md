@@ -23,7 +23,12 @@ Additional environment variables:
 | --- | --- | --- |
 | `FLIGHTY_DEVICE_ID` | omitted | Existing registered device ID; no automatic registration |
 | `FLIGHTY_LOCALE` | `en_US` | Request locale |
-| `FLIGHTY_USER_AGENT` | Flighty app version header | Request client identifier |
+| `FLIGHTY_USER_AGENT` | `Flighty 4.12.5 (4919) com.flightyapp.flighty` | Request client identifier |
+| `FLIGHTY_BUILD_TOKEN` / `FLIGHTY_BUILD_TOKEN_FILE` | omitted | Optional app build credential. If used, match it to the User-Agent build. Choose one source and keep it private. |
+
+Updating the server changes its default User-Agent. An explicit override
+continues to apply after an upgrade. A header override leaves the compiled
+schema and default capability list unchanged.
 
 CLI flags `--transport`, `--host`, `--port` and `--path` override transport settings.
 The API host is fixed to Flighty's HTTPS origin. Redirects are not followed and
@@ -82,7 +87,7 @@ The setting covers every telemetry submission the server supports:
 
 | Operation | Uploads |
 | --- | --- |
-| `apply_changes` with `inFlightConnectivityReportAction` | In-flight connectivity diagnostics: request and ping timings, network path, Wi-Fi details, battery |
+| `apply_changes` with `inFlightConnectivityReportAction` | In-flight diagnostics including DNS results, HTTP response classification, client prefix, edge timings, ping TTL, network path, Wi-Fi details and battery |
 | `apply_changes` with `metricKitRawReportAction` or `metricKitCompressedReportAction` | Apple MetricKit performance and diagnostic reports |
 | `submit_attribution` | An Apple Search Ads attribution token |
 
@@ -92,6 +97,9 @@ such as flight data reports, search feedback and survey answers, are unaffected.
 The server never submits telemetry by itself; it is sent only when a tool call asks
 for it. Request headers that identify the client (User-Agent, client capabilities
 and `X-Flighty-Sent-At`) are part of the protocol and are always sent.
+
+Reading flight connectivity or arrival forecasts works independently of this
+setting. The server never performs DNS or captive portal probes.
 
 `sync_account` reports the current setting as `telemetry_enabled`, and
 `get_endpoint_catalog` lists the covered operations under `telemetry`.
@@ -114,6 +122,8 @@ and on the map. Two read-only tools show the same data:
 - `list_friends` lists each friend: name and user ID, whether they share their
   flights with you and you with them, manage-access grants in each direction,
   your alert settings for them, and how many flights they share (upcoming and total).
+  When available, `live_activity` shows `enabled` and `uses_general_preference`.
+  An absent preference means its value is unknown.
 - `list_friend_flights` lists those flights. Pass `friend` (a first name, full
   name, part of a name, or user ID) for one person, or omit it for everyone. Like
   the app's friend filter, it shows upcoming flights by default; use `when="past"`
@@ -138,9 +148,34 @@ Example questions:
 - “When does Alex fly next?”
 - “Which of my friends flew to Tokyo last year?”
 
-Changing friend settings (invites, hiding your flights, alerts, removing a friend)
-uses `create_friend_invite`, `accept_friend_invite` or advanced `apply_changes`
-actions. Those changes have not been live-tested.
+### Changing a friend preference
+
+Use the exact `user_id` from `list_friends` as `friend_user_id`. For example,
+this synthetic call resets your Live Activity preference for one friend.
+
+```json
+{
+  "tool": "change_friend_setting",
+  "arguments": {
+    "friend_user_id": "40000000-0000-4000-8000-000000000001",
+    "action": "reset_live_activity"
+  }
+}
+```
+
+| Action | Effect on your preferences |
+| --- | --- |
+| `enable_live_activity` | Turn on Live Activities for that friend |
+| `disable_live_activity` | Turn off Live Activities for that friend |
+| `reset_live_activity` | Follow your general Live Activity preference again |
+| `reset_push` | Follow your general push preference again |
+
+These writes require `FLIGHTY_ALLOW_WRITES=true`. They affect your preferences
+for the selected friend and leave their flights alone. Confirm the result
+using `list_friends` after the acknowledgment. The same
+[three actions](api.md#per-friend-sync-changes) are available in `apply_changes`.
+Use existing friend invite tools or advanced actions for other changes.
+Social mutations have offline test coverage only.
 
 ## Data and resources
 

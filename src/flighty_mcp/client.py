@@ -26,7 +26,7 @@ from .config import API_BASE, MIN_SYNC_INTERVAL, SCHEMA_VERSION, Settings
 from .endpoints import ENDPOINTS, TELEMETRY_ACTIONS
 from .errors import FlightyError, TelemetryDisabled, WritesDisabled
 
-# Flighty 4.12.4 stamps every POST /v1/sync/full (bodyless download or change batch).
+# Flighty 4.12.5 stamps every POST /v1/sync/full (bodyless download or change batch).
 SENT_AT_OPERATIONS = frozenset({"sync_account", "apply_changes"})
 
 
@@ -469,6 +469,20 @@ class FlightyClient:
                 raise FlightyError("Each action payload must be a JSON object.")
             if body.get("ownerUserId") and body["ownerUserId"] != owner:
                 raise FlightyError("Changing a different owner's data is not supported.")
+            if action in {
+                "connectedFriendPushSettingResetAction",
+                "connectedFriendLiveActivitySettingResetAction",
+                "connectedFriendLiveActivitySettingChangeAction",
+            }:
+                if uuid_text(body.get("followedUserId", "")) == owner:
+                    raise FlightyError("Supply the followed friend's user ID, not your own.")
+                # A missing proto3 bool would silently turn off Live Activities.
+                if action == "connectedFriendLiveActivitySettingChangeAction" and not isinstance(
+                    body.get("enabled"), bool
+                ):
+                    raise FlightyError(
+                        "Changing Live Activities requires an explicit enabled boolean."
+                    )
             plan_operation = ""
             if action == "whenToLeavePlanChangeAction":
                 plan_operation = validate_plan_change(body)

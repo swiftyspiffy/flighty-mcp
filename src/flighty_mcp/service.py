@@ -123,6 +123,12 @@ def filter_flights(
     end_date: str | None = None,
     details: bool = False,
 ) -> list[dict[str, Any]]:
+    # Connectivity belongs to the underlying flight, even when several users track it.
+    connectivity = {
+        item["flightId"]: item
+        for item in snapshot.items("remoteFlightConnectivity")
+        if item.get("flightId")
+    }
     found = []
     now = datetime.now(UTC)
     for record, manual in records:
@@ -146,6 +152,22 @@ def filter_flights(
             continue
         if end_date and (not local_date or local_date > end_date):
             continue
+        if not manual:
+            flight = record.get("flight", {})
+            if "arrivalForecast" in flight:
+                forecast = flight["arrivalForecast"]
+                summary["arrival_forecast"] = forecast
+                if expiry := forecast.get("expiresAt"):
+                    summary["arrival_forecast_expired"] = timestamp(expiry) <= now
+            flight_id = flight.get("id") or record["id"]
+            if flight_id in connectivity:
+                # Restore implicit proto3 defaults only within a supplied state.
+                info = copy.deepcopy(connectivity[flight_id])
+                if "assignedAircraft" in info:
+                    info["assignedAircraft"].setdefault("status", "UNKNOWN")
+                elif "predicted" in info:
+                    info["predicted"].setdefault("predictedPercent", 0)
+                summary["flight_connectivity"] = info
         if details:
             summary["record"] = record
         found.append(summary)
@@ -221,6 +243,13 @@ def friend_directory(snapshot: Snapshot) -> dict[str, dict[str, Any]]:
             followed["alerts"] = {
                 "tier": setting.get("tier", "NONE"),
                 "new_flight_alert": bool(setting.get("newFlightAlert", False)),
+                "uses_general_preference": bool(setting.get("isDefault", False)),
+            }
+    for setting in snapshot.owned("remoteConnectedFriendLiveActivitySetting"):
+        followed = friends.get(setting.get("followedUserId", ""))
+        if followed is not None:
+            followed["live_activity"] = {
+                "enabled": bool(setting.get("enabled", False)),
                 "uses_general_preference": bool(setting.get("isDefault", False)),
             }
     return friends
@@ -400,11 +429,13 @@ class FlightyService:
                 "Invalid record kind/limit/offset. Use get_schema('SyncResponseData') for kinds."
             )
         snapshot = await self.client.snapshot(token, refresh=refresh)
-        records = (
-            snapshot.owned(kind)
-            if kind in {"remoteUserFlight", "remoteUserManualFlight", "remoteWhenToLeavePlan"}
-            else snapshot.items(kind)
-        )
+        owned_kinds = {
+            "remoteUserFlight",
+            "remoteUserManualFlight",
+            "remoteWhenToLeavePlan",
+            "remoteConnectedFriendLiveActivitySetting",
+        }
+        records = snapshot.owned(kind) if kind in owned_kinds else snapshot.items(kind)
         return {
             "kind": kind,
             "total": len(records),

@@ -37,7 +37,7 @@ async def test_full_sync_sends_no_body_and_matches_app_headers(client: FlightyCl
     assert request.content == b""
     assert request.headers["Authorization"] == "Bearer " + TOKEN
     assert request.headers["X-Flighty-Build-Token"] == "synthetic-build-credential"
-    assert request.headers["User-Agent"] == "Flighty 4.12.4 (4909) com.flightyapp.flighty"
+    assert request.headers["User-Agent"] == "Flighty 4.12.5 (4919) com.flightyapp.flighty"
     assert request.headers["X-Flighty-Sent-At"].isdecimal()
     assert request.headers["X-Flighty-Locale"] == "en_US"
     assert request.headers["Accept"] == request.headers["Content-Type"] == "application/x-protobuf"
@@ -230,9 +230,7 @@ ACTIONS = [
 
 
 @pytest.mark.parametrize("action", [f["json_name"] for f in ACTIONS])
-async def test_all_47_change_actions_encode_on_correct_tag(
-    writer: FlightyClient, action: str
-) -> None:
+async def test_all_change_actions_encode_on_correct_tag(writer: FlightyClient, action: str) -> None:
     route = respx.post(SYNC).respond(
         200, content=b"", headers={"Content-Type": "application/x-protobuf"}
     )
@@ -240,6 +238,12 @@ async def test_all_47_change_actions_encode_on_correct_tag(
         "whenToLeavePlanChangeAction": {"planId": "synthetic-plan", "operation": "REQUEST_REFRESH"},
         "passportSharedAction": {"year": 2099},
         "deviceChangeAction": {"capabilities": client_capabilities()},
+        "connectedFriendPushSettingResetAction": {"followedUserId": OTHER},
+        "connectedFriendLiveActivitySettingResetAction": {"followedUserId": OTHER},
+        "connectedFriendLiveActivitySettingChangeAction": {
+            "followedUserId": OTHER,
+            "enabled": True,
+        },
     }.get(action, {})
     await writer.apply_changes(
         TOKEN, [{"timestamp": "2000-01-01T00:00:00Z", action: body}], confirm_destructive=True
@@ -259,7 +263,7 @@ async def test_all_47_change_actions_encode_on_correct_tag(
     typename = next(f["type"] for f in ACTIONS if f["json_name"] == action)
     encoded_body = proto.encode(typename, body)
     assert wire.endswith(varint(number * 8 + 2) + varint(len(encoded_body)) + encoded_body)
-    assert len(ACTIONS) == 47
+    assert len(ACTIONS) == 50
 
 
 @pytest.mark.parametrize(
@@ -399,7 +403,7 @@ async def test_explicit_app_headers_and_request_timeout(monkeypatch: pytest.Monk
         "accept": "application/x-protobuf",
         "content-type": "application/x-protobuf",
         "accept-encoding": "gzip",
-        "user-agent": "Flighty 4.12.4 (4909) com.flightyapp.flighty",
+        "user-agent": "Flighty 4.12.5 (4919) com.flightyapp.flighty",
         "x-flighty-locale": "en_GB",
         "x-flighty-client-capabilities": capability_header(),
         "device": FLIGHT,

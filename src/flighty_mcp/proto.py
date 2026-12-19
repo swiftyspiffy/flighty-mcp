@@ -37,6 +37,7 @@ SCALARS = {
     "double": F.TYPE_DOUBLE,
     "float": F.TYPE_FLOAT,
     "int32": F.TYPE_INT32,
+    "sint32": F.TYPE_SINT32,
     "int64": F.TYPE_INT64,
     "uint32": F.TYPE_UINT32,
     "uint64": F.TYPE_UINT64,

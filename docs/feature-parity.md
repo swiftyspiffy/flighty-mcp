@@ -1,13 +1,12 @@
 # Feature parity
 
-How the Flighty app's features (4.12.4) map to this server's tools.
+How Flighty 4.12.5 (build 4919) maps to this server's tools.
 
 Every tool is either an API operation or a view the app shows. The API reference
-([endpoints](endpoints.md), [sync actions](sync-actions.md)) covers every request
-the app makes. Some app features are views the app builds from data it has already
-synced, so they send no request of their own. A protocol comparison alone misses
-them: friends' flights went unsupported for that reason until this page was added.
-When a new app version ships, review this table as well as the protocol.
+([endpoints](endpoints.md), [sync actions](sync-actions.md)) covers the
+confirmed HTTP and sync contracts. The app also builds views such as friends'
+flights from data it already synced. Review those views alongside the protocol
+when a new app version ships.
 
 ✅ supported · ⚙️ supported through advanced tools (`apply_changes`, `get_account_records`)
 · ❌ not supported
@@ -19,6 +18,9 @@ When a new app version ships, review this table as well as the protocol.
 | Flight list: My Flights and flights you track for others | ✅ | `list_flights` |
 | Friends' flights in the flight list and on the map, with a friend filter | ✅ | `list_friend_flights` |
 | Flight details, status, timeline and inbound aircraft | ✅ | `get_flight`, `poll_flight`, `lookup_aircraft` |
+| Flight arrival forecasts | ✅ | `list_flights`, `list_friend_flights`, `search_flights`, `get_flight` and other replies containing a flight, when supplied |
+| Aircraft Wi-Fi status and route or subfleet predictions | ✅ | Flight lists, search, flight details, subscriptions, `poll_flight` and `get_account_records('remoteFlightConnectivity')`, when supplied |
+| Historical forecast flight pages and connectivity detail lookup | ❌ | Response schemas are available via `get_schema`. No separate request contract was verified. |
 | Track, archive, mark as My Flight, remove | ✅ | `subscribe_flight`, `set_flight_archived`, `set_flight_mine`, `delete_flight` |
 | Manual flights | ✅ | `upsert_manual_flight` |
 | Notes | ✅ | `set_flight_note`; read with `get_account_records` |
@@ -42,6 +44,7 @@ When a new app version ships, review this table as well as the protocol.
 | App feature | | Tools |
 | --- | --- | --- |
 | Flighty Friends list and friend details: sharing status, manage access, alerts | ✅ | `list_friends` |
+| Your per-friend Live Activity preference and push resets | ✅ | `list_friends`, `change_friend_setting` and the corresponding `apply_changes` actions |
 | Invite a friend, look up and accept invitations | ✅ | `create_friend_invite`, `get_friend_invite`, `accept_friend_invite` |
 | Hide your flights, remove a friend, permission level, friend and per-flight alerts | ⚙️ | `apply_changes` (`connectedFriend…` and `singleFriendsFlightPushSetting…` actions) |
 | Share a flight link; add a shared flight list to Friends' Flights | ✅ | `create_share_link`, `subscribe_shared_flights` |
@@ -65,9 +68,14 @@ When a new app version ships, review this table as well as the protocol.
 | Link an account; TripIt | ✅ | `link_account`; TripIt is a browser flow ([details](api.md#account-linking-and-tripit)) |
 | Delete account | ✅ | `delete_account`, off unless separately enabled |
 | Subscription, promo codes and receipts | ✅ | `redeem_promo_code`, `upload_receipt` |
-| In-flight connectivity and MetricKit reports | ⚙️ | `apply_changes`; see [Telemetry](usage.md#telemetry) |
+| In-flight connectivity and MetricKit reports | ⚙️ | `apply_changes` accepts caller-supplied reports including DNS, reachability and edge timings. See [Telemetry](usage.md#telemetry). |
 
 ## Device-only
+
+The 4.12.5 client changes local When to Leave calculations, Passport banner
+rendering and device network diagnostics. The MCP reads server estimates and
+synced plans. It does not reproduce the app's local preview calculations,
+render the Passport banner or run the device probes.
 
 Widgets, Apple Watch, Siri Shortcuts, Spotlight, the app's calendar export,
 onboarding and upgrade screens run on the device and have no server

@@ -12,8 +12,8 @@ API_BASE = "https://api.flightyapp.com"
 WEBSOCKET_URL = "wss://websockets.flightyapp.com/ws"
 MIN_SYNC_INTERVAL = 60.0
 
-APP_CONTRACT = "4.12.4 (4909)"
-SCHEMA_VERSION = "4.12.4"
+SCHEMA_VERSION = "4.12.5"
+APP_CONTRACT = f"{SCHEMA_VERSION} (4919)"
 USER_AGENT = f"Flighty {APP_CONTRACT} com.flightyapp.flighty"
 
 

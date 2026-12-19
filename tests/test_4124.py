@@ -10,7 +10,7 @@ import respx
 
 from flighty_mcp import proto
 from flighty_mcp.client import FlightyClient
-from flighty_mcp.config import API_BASE, USER_AGENT
+from flighty_mcp.config import API_BASE
 from flighty_mcp.errors import FlightyError
 from flighty_mcp.server import create_server
 
@@ -18,10 +18,6 @@ from .conftest import FLIGHT, SYNC, TOKEN, mock_sync, sync_body
 
 REPORT = "SyncChangeRequestProto.InFlightConnectivityReportAction"
 PROTOBUF = {"Content-Type": "application/x-protobuf"}
-
-
-def test_user_agent_matches_4124_build() -> None:
-    assert USER_AGENT == "Flighty 4.12.4 (4909) com.flightyapp.flighty"
 
 
 # --- X-Flighty-Sent-At: every POST /v1/sync/full, and nothing else ---------------------
@@ -171,7 +167,7 @@ def test_report_contract_is_discoverable() -> None:
     assert change["number"] == 48 and change["oneof"] == "change" and change["type"] == REPORT
     described = proto.describe(REPORT)
     assert [f["json_name"] for f in described["fields"]][:3] == ["reportId", "flights", "startedAt"]
-    assert proto.describe("InFlightConnectivity")["count"] == 23
+    assert proto.describe("InFlightConnectivity")["count"] == 27
 
 
 async def test_report_action_is_sent_by_default_through_mcp(writer: FlightyClient) -> None:

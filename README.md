@@ -9,7 +9,7 @@
 ![macOS](https://img.shields.io/badge/macOS-supported-000000?logo=apple&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-supported-FCC624?logo=linux&logoColor=black)
 
-**Schema Support:** Flighty 4.12.4 (build 4909)
+**Schema Support:** Flighty 4.12.5 (build 4919)
 
 An unofficial MCP server for [Flighty](https://flighty.com). Let your AI assistant
 read your flights and the flights your Flighty Friends share with you, search
@@ -35,12 +35,14 @@ default. Account deletion is disabled.**
 | | Feature |
 | --- | --- |
 | ✈️ | List upcoming, past, archived and manual flights; filter by route or date |
-| 👥 | See your Flighty Friends (friends and family) and the flights they share with you |
+| 👥 | See shared flights and manage your alert and Live Activity preferences for each Flighty Friend |
+| 🛬 | Read arrival forecasts for the last 7, 30 and 60 days when Flighty supplies them |
+| 📶 | Check Wi-Fi status for an assigned aircraft or see a prediction based on the route or subfleet |
 | 🔍 | Search flights, airports, airlines and aircraft |
 | 📡 | Check flight details, airport boards, status and radar data |
 | 📝 | Manage tracked flights, notes, seats, bookings and manual entries |
 | ⏱️ | Preview departure travel estimates and read/manage When to Leave plans |
-| 🧩 | 57 tools with Flighty 4.12.4 API contracts |
+| 🧩 | 58 tools, 50 sync actions and 377 protobuf definitions |
 | 🔐 | Your Flighty account token stays in your own setup |
 | 🐳 | Public, ready-to-run Docker image for Intel/AMD and Apple Silicon |
 
@@ -50,6 +52,28 @@ Flighty Friends and their shared flights. Social changes (friend invites and
 settings) and account deletion have not been live-tested. Additional account and
 integration features also have automated/mock coverage only; see
 [test coverage](docs/testing.md#live-validation-status).
+
+### New in Flighty 4.12.5 support
+
+| Ask your assistant | What the MCP can return or change |
+| --- | --- |
+| “How often has this flight arrived late in the past 30 days?” | `list_flights` and `list_friend_flights` include `arrival_forecast` when available. The breakdown covers early and on-time arrivals, three delay categories, cancellations and diversions. |
+| “Does my flight have Starlink, or is that a prediction?” | `flight_connectivity` distinguishes an assigned aircraft’s reported status from a prediction based on a route or subfleet. Search, flight details and subscription replies also decode connectivity. |
+| “Which friends have Live Activities enabled?” | `list_friends` shows `live_activity.enabled` and whether the setting follows your general preference, when available. |
+| “Reset my push alerts for Alex to the general preference.” | `change_friend_setting` resets push alerts or Live Activities independently. It can also explicitly enable or disable Live Activities for one friend. This changes your settings. |
+
+Flighty decides which data to send. A missing forecast or Wi-Fi record means
+**unknown**. When Flighty supplies an expiry time, the flight lists flag
+stale forecasts with `arrival_forecast_expired`.
+Build 4919 defines a connectivity capability but leaves it out of
+the default request. The MCP follows that behavior. These additions have
+[offline test coverage](docs/testing.md#flighty-4125-coverage). Live availability
+and friend-setting changes remain unverified.
+
+The update also decodes expanded in-flight diagnostics. Reading connectivity
+doesn't run network probes or submit reports. See the
+[4.12.5 API changes](docs/api.md#flighty-4125-additions) for field names,
+advanced actions and the limits of schema support.
 
 ## ⚡ Quickstart: AI first
 
@@ -128,6 +152,13 @@ Docker downloads the image automatically the first time; keep Docker running
 while you use Flighty MCP. `latest` follows every tested change on `main`. To stay
 on one build, replace `latest` with that build's `sha-<commit>` tag. Without
 Docker, use the [Python install](#local-without-docker) instead.
+
+**Upgrading an existing installation.** For Docker stdio, run
+`docker pull ghcr.io/swiftyspiffy/flighty-mcp:latest` and restart your MCP
+client. For an installation made with the Python command below, repeat it
+with `uv tool install --force`. Check `get_endpoint_catalog` for
+`app_contract` equal to `4.12.5 (4919)`. If you override the User-Agent or
+supply a build token, see [version settings](docs/usage.md#configuration).
 
 ### 3. Try it
 
@@ -233,7 +264,8 @@ and transport flags. Keep credentials out of Git and Docker build arguments.
 | Tools | What they do |
 | --- | --- |
 | `list_flights`, `sync_account`, `get_account_records` | Read flights, tickets, notes and account settings |
-| `list_friends`, `list_friend_flights` | See your Flighty Friends and the flights they share with you |
+| `list_friends`, `list_friend_flights` | See your Flighty Friends, your preferences and the flights they share with you |
+| `change_friend_setting` | Change your Live Activity preference or reset your push alerts for one friend |
 | `search_flights`, `get_flight`, `poll_flight` | Search schedules and check flight details |
 | `search_airports`, `search_airlines`, `search_aircraft_types`, `search_metro_areas` | Resolve names and codes |
 | `get_schema`, `get_endpoint_catalog` | Explore supported routes and protobuf fields |
@@ -242,7 +274,7 @@ and transport flags. Keep credentials out of Git and Docker build arguments.
 | `get_when_to_leave_holidays`, `estimate_when_to_leave` | Preview departure holidays and travel estimates |
 | `list_when_to_leave_plans`, `save_when_to_leave_plan`, `change_when_to_leave_plan` | Read and manage saved departure plans |
 | `remove_profile_avatar`, `record_passport_shared` | Remove a photo or explicitly record a Passport share |
-| `apply_changes` | Advanced access to all 47 sync actions |
+| `apply_changes` | Advanced access to all 50 sync actions, including [friend preferences](docs/usage.md#changing-a-friend-preference) and optional [diagnostic reports](docs/usage.md#telemetry) |
 | `wait_for_sync` | Wait for an update notification |
 
 Additional tools cover airport boards, radar, imports/exports, sharing and friend invites.

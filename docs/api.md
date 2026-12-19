@@ -3,10 +3,11 @@
 Supported endpoints, request formats and operational limitations.
 
 - [Every ordinary HTTP endpoint and its tool](endpoints.md)
-- [All 47 sync actions and their field tags](sync-actions.md)
+- [All 50 sync actions and their field tags](sync-actions.md)
 - [How the tools map to the app's features](feature-parity.md)
-- [`schema.json`](../src/flighty_mcp/data/schema.json): 348 definitions (342 API
-  definitions and six statistics-distribution definitions).
+- [Flighty 4.12.5 additions](#flighty-4125-additions)
+- [`schema.json`](../src/flighty_mcp/data/schema.json) contains 377 definitions
+  (371 API definitions and six statistics-distribution definitions).
 
 ## Transport
 
@@ -18,7 +19,7 @@ Authorization: Bearer <account credential>
 Accept: application/x-protobuf
 Content-Type: application/x-protobuf
 Accept-Encoding: gzip
-User-Agent: Flighty 4.12.4 (4909) com.flightyapp.flighty
+User-Agent: Flighty 4.12.5 (4919) com.flightyapp.flighty
 X-Flighty-Locale: en_US
 X-Flighty-Client-Capabilities: <unpadded base64url protobuf>
 Device: <existing registered device ID, when configured>
@@ -64,7 +65,7 @@ records, prefer newer updates and exclude deletion markers by default.
 (see [Flighty Friends](#flighty-friends)). Receiving a deletion marker never
 causes this client to send a deletion. `get_account_records` exposes all supported
 categories, redacting credentials. Its flight and When to Leave plan categories
-also restrict ownership. Plans merge by `(userId, planId)`; timestamp tombstones
+also restrict ownership, as does `remoteConnectedFriendLiveActivitySetting`. Plans merge by `(userId, planId)`; timestamp tombstones
 and the `DELETED` lifecycle are excluded from ordinary reads.
 
 ## Flighty Friends
@@ -90,6 +91,12 @@ list filter, map, friend detail screen) from the same download.
 - `remoteConnectedFriendPushSetting` holds this account's alert tier and new-flight
   alert for a followed friend (`isDefault` when it follows the general preference);
   `remoteSingleFriendFlightPushSetting` holds a per-flight tier.
+- `remoteConnectedFriendLiveActivitySetting` links the account's preference to
+  `followedUserId`. A missing record leaves `live_activity` absent. A present
+  record with an omitted `enabled` scalar means false under proto3. The same
+  rule applies to `isDefault`, returned as `uses_general_preference`.
+  [Change or reset a preference](usage.md#changing-a-friend-preference) with
+  `change_friend_setting` or the corresponding sync action.
 
 `list_friend_flights` includes flights only from friends whose friend-to-you record
 is not hiding flights, and ignores flights from users without a relationship
@@ -290,6 +297,97 @@ changed; if you configure `FLIGHTY_BUILD_TOKEN`, use one from the same app versi
 as the User-Agent. App-only changes are not reimplemented: a plain-HTTP reachability
 probe, the connectivity monitor's response-header reads, new survey answer choices
 (sent as strings through the existing survey action) and Passport gallery analytics.
+
+## Flighty 4.12.5 additions
+
+Build 4919 adds 19 message types and 10 enum types. It extends 12 existing
+messages and one enum. The 127 new fields and 49 new enum values are additive.
+The MCP recognizes 29 sync record variants and 50 sync actions. No additional
+HTTP route or WebSocket message was verified.
+
+### Forecasts and flight connectivity
+
+| Message | Tag | Field and shape |
+| --- | ---: | --- |
+| `RemoteFlight` | 22 | `arrivalForecast` is an `ArrivalForecastProto` |
+| `SyncResponseData` | 28 | `remoteConnectedFriendLiveActivitySetting` |
+| `SyncResponseData` | 29 | `remoteFlightConnectivity` |
+| `SearchResponseProto.Response` | 3 | `flightConnectivity` map |
+| `GetSharingLinkResponseProto` | 6 | `flightConnectivity` map |
+| `SharingSubscribeFlightResponseProto` | 4 | `flightConnectivity` map |
+| `SubscribeFlightResponseProto` | 4 | One optional `flightConnectivity` record, including random subscriptions |
+
+`list_flights` and `list_friend_flights` include `arrival_forecast` from the
+embedded flight and `flight_connectivity` joined by flight ID. Both fields
+retain their nested ProtoJSON names. When an expiry time is supplied, the
+lists also report `arrival_forecast_expired`. They restore the proto3 defaults
+`status: UNKNOWN` in an assigned state and `predictedPercent: 0` in a
+predicted state. Missing states stay absent. Manual flights do not receive this join.
+The same aircraft record can apply to several people tracking the same flight.
+Deletion markers are filtered from the snapshot views. Raw endpoint tools
+retain the response shapes in the table above.
+
+- Forecasts include a snapshot ID, calculation and expiry times and ratings for
+  `DAYS_7`, `DAYS_30` and `DAYS_60`. Each period carries its own start and end.
+  Ratings cover early, on-time, 15/30/45-minute delay categories, cancelled,
+  diverted and mean delay. Check `expiresAt` before treating a snapshot as current.
+  `ArrivalForecastUpdateProto` carries either a replacement forecast or a clear flag.
+- `RemoteFlightConnectivity` has one state at a time. `assignedAircraft` can
+  report `YES`, `NO` or the default `UNKNOWN`, a tail number and observation
+  counts. `predicted` carries a percentage and a route or subfleet basis,
+  with optional sample and tail counts. A prediction is not a guarantee.
+  Starlink is the only named provider. Quality tiers include high speed,
+  standard and basic. Keep missing data distinct from a negative observation.
+- `ClientCapabilitiesProto.Feature` recognizes `FLIGHT_CONNECTIVITY = 4`.
+  The default header and device payloads still use the three features listed
+  in [Transport](#transport), matching build 4919. Availability depends on
+  what Flighty returns. No connectivity request runs in the background.
+- `RemoteArrivalForecastFlightsResponse`, `ArrivalForecastSnapshotProto`,
+  `ArrivalForecastUpdateProto` and `RemoteFlightConnectivityDetailResponse`
+  are discoverable with `get_schema` and decodable using `proto.decode`.
+  No standalone route is known for fetching observation pages or detail
+  samples. The MCP does not construct speculative URLs for these types.
+
+### Per-friend sync changes
+
+| Tag | Action | Required input |
+| ---: | --- | --- |
+| 50 | `connectedFriendPushSettingResetAction` | `followedUserId` |
+| 51 | `connectedFriendLiveActivitySettingResetAction` | `followedUserId` |
+| 53 | `connectedFriendLiveActivitySettingChangeAction` | `followedUserId` and a boolean `enabled` |
+
+Use the friend's UUID from `list_friends`. Both write paths require an
+explicit `enabled` value for a change. The protobuf encoding omits the
+default false value, so a disable still sends action 53. A reset uses its
+own action. Tags 49 and 52 remain unused. Successful writes invalidate the
+account cache. Read the preference back before considering another change.
+
+### In-flight diagnostics
+
+`inFlightConnectivityReportAction` remains tag 48. Its nested definitions add
+the following fields. All are subject to the existing write and telemetry gates.
+
+| Message under the report | Additions |
+| --- | --- |
+| `Counters` | `dnsProbesAttempted` (13), `dnsProbesSucceeded` (14) |
+| `Reading` | `dnsProbe` (10) joins the reading oneof, with outcome, optional round-trip time and error code |
+| `Reading.Connection` | `unsatisfiedReason` (19) distinguishes unavailable networks, denied access and inactive VPN |
+| `Reading.Request` | `plainResponseKind` (23), `clientPrefix` (24), `edgeTcpRttMs` (25), `edgeQuicRttMs` (26) |
+| `Reading.Ping` | `ttl` (11) |
+
+The codec uses ZigZag `sint32` for `ForecastObservationProto.arrivalDelayMinutes`
+and `Reading.DnsProbe.errorCode`. The same encoding also corrects four older
+fields in the MCP, `Reading.Ping.errorCode` and the request fields `errorCode`,
+`streamErrorDomain` and `streamErrorCode`. Callers still supply ordinary signed
+integers. The MCP only encodes supplied reports and never collects measurements.
+
+### Compatibility
+
+The app's build token changed. Keep any optional build-token override paired
+with the configured User-Agent. No token is bundled. The When to Leave request
+and response schemas, Passport actions and Live Activity payloads remain
+unchanged. Device-side differences are listed in [feature parity](feature-parity.md#device-only).
+See [offline coverage](testing.md#flighty-4125-coverage) for validation limits.
 
 ## Account linking and TripIt
 
