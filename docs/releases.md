@@ -16,6 +16,10 @@ wraps. Check the published page for unintended breaks.
 
 1. **Compatibility** — Name the MCP version, matching Flighty iOS version
    and build. Check the README and `APP_CONTRACT` against the tested build.
+   Below that sentence, add a small `<sub>` line labeled “Flighty iOS release date”
+   with the full calendar date linked to the [US App Store](https://apps.apple.com/us/app/flighty-live-flight-tracker/id1358823008).
+   Verify the date against the exact version in Apple’s Version History.
+   Keep that date when releasing MCP fixes for the same iOS version.
 2. **What changed** — Summarize user-visible changes since the previous
    release. Flag opt-ins, changed defaults, limits and any upgrade steps.
 3. **Prompts to try** — Include copyable requests for each new user-facing
