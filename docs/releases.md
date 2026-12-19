@@ -10,6 +10,10 @@ Use the title `v<MCP version> — Flighty iOS <app version> (build <number>)`.
 Keep the notes in `docs/releases/v<MCP version>.md` and publish that file as
 the release body. Follow [v0.2.0](releases/v0.2.0.md) for the format.
 
+Keep each paragraph and bullet on one source line. GitHub Releases renders
+line breaks inside a bullet, so let the reader’s screen determine where text
+wraps. Check the published page for unintended breaks.
+
 1. **Compatibility** — Name the MCP version, matching Flighty iOS version
    and build. Check the README and `APP_CONTRACT` against the tested build.
 2. **What changed** — Summarize user-visible changes since the previous
