@@ -6,9 +6,32 @@ Flighty iOS version and build.
 
 ## GitHub release notes
 
-Use the title `v<MCP version> — Flighty iOS <app version> (build <number>)`.
-Keep the notes in `docs/releases/v<MCP version>.md` and publish that file as
-the release body. Follow [v0.2.0](releases/v0.2.0.md) for the format.
+Use this format for every GitHub release, including MCP patches that support
+the same Flighty iOS version. Title the release
+`v<MCP version> — Flighty iOS <app version> (build <number>)`.
+Copy the template below into `docs/releases/v<MCP version>.md`, replace the
+placeholders and publish that file as the release body. See
+[v0.2.0](releases/v0.2.0.md) for a completed example.
+
+```markdown
+## Compatibility
+
+**flighty-mcp v{MCP version}** supports the schema from **Flighty iOS {app version} (build {number})**.
+
+<sub>Flighty iOS {app version} released on [{Month D, YYYY}](https://apps.apple.com/us/app/flighty-live-flight-tracker/id1358823008)</sub>
+
+## What changed
+
+- **{Feature or fix}.** {What changed for users and how to enable it if needed.}
+
+## Prompts to try
+
+| Feature | Ask your assistant |
+| --- | --- |
+| {Feature} | “{Copyable prompt}” |
+
+To pin this release in Docker, use `ghcr.io/swiftyspiffy/flighty-mcp:{MCP version}`.
+```
 
 Keep each paragraph and bullet on one source line. GitHub Releases renders
 line breaks inside a bullet, so let the reader’s screen determine where text
@@ -16,10 +39,9 @@ wraps. Check the published page for unintended breaks.
 
 1. **Compatibility** — Name the MCP version, matching Flighty iOS version
    and build. Check the README and `APP_CONTRACT` against the tested build.
-   Below that sentence, use `Flighty iOS <app version> released on <date>`
-   in a small `<sub>` line. Link the full calendar date to the [US App Store](https://apps.apple.com/us/app/flighty-live-flight-tracker/id1358823008).
-   Verify the date against the exact version in Apple’s Version History.
-   Keep that date when releasing MCP fixes for the same iOS version.
+   Verify the linked date for that exact iOS version in the
+   [US App Store version history](https://apps.apple.com/us/app/flighty-live-flight-tracker/id1358823008).
+   Keep the original iOS release date when only the MCP version changes.
 2. **What changed** — Summarize user-visible changes since the previous
    release. Flag opt-ins, changed defaults, limits and any upgrade steps.
 3. **Prompts to try** — Include copyable requests for each new user-facing
