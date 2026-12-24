@@ -78,8 +78,8 @@ ASSIGNED = {
 
 
 async def test_schema_support_line_tracks_runtime(client: FlightyClient) -> None:
-    assert APP_CONTRACT == "4.12.5 (4919)"
-    assert USER_AGENT == "Flighty 4.12.5 (4919) com.flightyapp.flighty"
+    assert APP_CONTRACT == "4.12.7 (4929)"
+    assert USER_AGENT == "Flighty 4.12.7 (4929) com.flightyapp.flighty"
     version, build = APP_CONTRACT.split()
     assert version == SCHEMA_VERSION
     readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
@@ -221,36 +221,42 @@ def test_detail_and_snapshot_schemas() -> None:
             "POST",
             "/v1/search",
             {"departure_date": "2099-01-02", "airline_id": AIRLINE, "flight_number": "123"},
-            "120a1a080a016612030a0166",
+            "120e1a0c0a016612070a016642021802",
         ),
         (
             "get_flight",
             "GET",
             f"/v1/flight/{FLIGHT}",
             {"flight_id": FLIGHT},
-            "32080a016612030a0166",
+            "320c0a016612070a016642021802",
         ),
         (
             "subscribe_shared_flights",
             "POST",
             "/v1/flight/sharing/example/subscribe",
             {"path": {"share_id": "example"}},
-            "22080a016612030a0166",
+            "220c0a016612070a016642021802",
         ),
         (
             "subscribe_flight",
             "POST",
             f"/v1/flight/{FLIGHT}/subscribe",
             {"flight_id": FLIGHT},
-            "22030a0166",
+            "22070a016642021802",
         ),
-        ("subscribe_random_flight", "POST", "/v1/flight/random/subscribe", {}, "22030a0166"),
+        (
+            "subscribe_random_flight",
+            "POST",
+            "/v1/flight/random/subscribe",
+            {},
+            "22070a016642021802",
+        ),
         (
             "poll_flight",
             "POST",
             f"/v1/sync/content/flight/{FLIGHT}",
             {"flight_id": FLIGHT},
-            "1206ea01030a0166",
+            "120aea01070a016642021802",
         ),
     ],
 )
@@ -263,8 +269,8 @@ async def test_connectivity_in_each_reply(
     reply = (await create_server(writer).call_tool(tool, arguments)).structured_content
     assert route.call_count == 1
     assert reply["meta"]["unknown_fields_present"] is False
-    assert reply["meta"]["schema_version"] == "4.12.5"
-    record = {"flightId": "f"}
+    assert reply["meta"]["schema_version"] == "4.12.7"
+    record = {"flightId": "f", "information": {"reason": "NO_PREDICTION_YET"}}
     if tool == "poll_flight":
         assert reply["data"] == {"data": [{CONNECTIVITY: record}]}
     else:

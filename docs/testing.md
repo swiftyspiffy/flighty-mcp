@@ -14,11 +14,20 @@ deletion-marker handling, caches, current-state ticket merges, file permissions,
 credential import, MCP discovery/resources and HTTP credential propagation. Mocked
 mutation success proves local behavior, not Flighty's current backend semantics.
 
+### Flighty 4.12.7 coverage
+
+Independent wire fixtures check the third connectivity state, both specific
+reasons, presence of empty optional fields and rejection of conflicting states.
+Mocked responses cover flight details, search, polling, both subscription
+formats and account sync. Personal and shared lists preserve the distinction
+between a missing state and an unspecified reason without modifying cached
+records. The suite checks the symbolic asset kind, both banner groups, repeated
+ads, double-precision weights and schema discovery without following asset URLs.
+
 ### Flighty 4.12.5 coverage
 
-The 4.12.5 (4919) offline checks cover the schema version and README
-marker, independent wire bytes for the new tags, ZigZag signed values, optional
-zeros and oneof conflicts. Synthetic endpoint replies exercise maps versus
+The 4.12.5 (4919) regression checks cover independent wire bytes for the
+new tags, ZigZag signed values, optional zeros and oneof conflicts. Synthetic endpoint replies exercise maps versus
 single connectivity records, forecast snapshots and the two new sync variants.
 Multi-page tests cover shared and manual flights, deletion markers, caller-owned
 preferences, cache reuse and account resources. Intercepted writes cover all

@@ -37,7 +37,7 @@ async def test_full_sync_sends_no_body_and_matches_app_headers(client: FlightyCl
     assert request.content == b""
     assert request.headers["Authorization"] == "Bearer " + TOKEN
     assert request.headers["X-Flighty-Build-Token"] == "synthetic-build-credential"
-    assert request.headers["User-Agent"] == "Flighty 4.12.5 (4919) com.flightyapp.flighty"
+    assert request.headers["User-Agent"] == "Flighty 4.12.7 (4929) com.flightyapp.flighty"
     assert request.headers["X-Flighty-Sent-At"].isdecimal()
     assert request.headers["X-Flighty-Locale"] == "en_US"
     assert request.headers["Accept"] == request.headers["Content-Type"] == "application/x-protobuf"
@@ -403,7 +403,7 @@ async def test_explicit_app_headers_and_request_timeout(monkeypatch: pytest.Monk
         "accept": "application/x-protobuf",
         "content-type": "application/x-protobuf",
         "accept-encoding": "gzip",
-        "user-agent": "Flighty 4.12.5 (4919) com.flightyapp.flighty",
+        "user-agent": "Flighty 4.12.7 (4929) com.flightyapp.flighty",
         "x-flighty-locale": "en_GB",
         "x-flighty-client-capabilities": capability_header(),
         "device": FLIGHT,

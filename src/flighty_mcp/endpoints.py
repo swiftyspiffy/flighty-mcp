@@ -112,7 +112,12 @@ ENDPOINTS = {
         "AutocompleteAircraftTypeResponseProto",
     ),
     "get_static_assets": Endpoint(
-        "GET", "/v1/static_assets", True, response="GetStaticAssetsResponse"
+        "GET",
+        "/v1/static_assets",
+        True,
+        response="GetStaticAssetsResponse",
+        notes="Lists asset metadata, including FLIGHT_LIST_AD_GROUP when supplied. "
+        "Use get_schema('CMSFlightListAdGroupProto') for its format. No assets are downloaded.",
     ),
     "get_when_to_leave_holidays": Endpoint(
         "GET",

@@ -5,9 +5,10 @@ Supported endpoints, request formats and operational limitations.
 - [Every ordinary HTTP endpoint and its tool](endpoints.md)
 - [All 50 sync actions and their field tags](sync-actions.md)
 - [How the tools map to the app's features](feature-parity.md)
+- [Flighty 4.12.7 additions](#flighty-4127-additions)
 - [Flighty 4.12.5 additions](#flighty-4125-additions)
-- [`schema.json`](../src/flighty_mcp/data/schema.json) contains 377 definitions
-  (371 API definitions and six statistics-distribution definitions).
+- [`schema.json`](../src/flighty_mcp/data/schema.json) contains 382 definitions
+  (373 API, six statistics-distribution and three CMS definitions).
 
 ## Transport
 
@@ -19,7 +20,7 @@ Authorization: Bearer <account credential>
 Accept: application/x-protobuf
 Content-Type: application/x-protobuf
 Accept-Encoding: gzip
-User-Agent: Flighty 4.12.5 (4919) com.flightyapp.flighty
+User-Agent: Flighty 4.12.7 (4929) com.flightyapp.flighty
 X-Flighty-Locale: en_US
 X-Flighty-Client-Capabilities: <unpadded base64url protobuf>
 Device: <existing registered device ID, when configured>
@@ -440,3 +441,45 @@ is mocked in the automated suite; it has not been used to validate mutations.
 Implementation references: [protobuf ProtoJSON](https://protobuf.dev/programming-guides/json/),
 [protobuf wire encoding](https://protobuf.dev/programming-guides/encoding/), and
 the [official Python MCP SDK](https://github.com/modelcontextprotocol/python-sdk).
+
+## Flighty 4.12.7 additions
+
+Build 4929 adds four messages and one enum, and extends one message and one
+enum. All 16 new fields and four new enum values are additive. The default
+capabilities, request formats and set of tools are unchanged.
+
+### Why a Wi-Fi estimate is missing
+
+`RemoteFlightConnectivity.information` (tag 8) is a third alternative in
+`state`, alongside `assignedAircraft` and `predicted`. The same decoder handles
+[all five response shapes](#forecasts-and-flight-connectivity), including
+account sync, polling, flight details, search and subscription replies.
+`RemoteFlightConnectivity.Information` carries `provider` (1), optional
+`qualityTier` (2), `reason` (3), optional `operatingAirlineId` (4) and
+optional `aircraftTypeCode` (5).
+
+| Reason | Meaning |
+| --- | --- |
+| `UNSPECIFIED` (0) | Flighty supplied an information record without a specific reason. |
+| `NO_DETECTION_ON_TYPE` (1) | Flighty has no detection of the provider on that aircraft type. |
+| `NO_PREDICTION_YET` (2) | Flighty has no prediction yet. |
+
+Wi-Fi availability remains unknown for all three. Raw ProtoJSON can omit
+a zero-valued reason. The two flight lists restore `UNSPECIFIED` only in
+an existing `information` object. A missing state stays missing. Only
+`predicted` carries a percentage. As in build 4919, only `get_flight` and
+`search_flights` can request connectivity with `include_connectivity=true`.
+
+### Flight-list banner metadata
+
+`get_static_assets` recognizes `StaticAssetKindProto.FLIGHT_LIST_AD_GROUP`
+(8) and returns the supplied metadata. The separate asset format is available
+through `get_schema` and the Python decoder `proto.decode`.
+
+| Message | Fields in tag order |
+| --- | --- |
+| `CMSFlightListAdGroupProto` | Optional `timestamp`, `free` and `comp` groups |
+| `CMSFlightListAdGroupProto.Group` | `adLoad` (uint32) and repeated `ads` |
+| `CMSFlightListAdGroupProto.Ad` | `adId`, `title`, `body`, optional `paywallStartScreen` and `weight` (double) |
+
+The MCP does not fetch the asset URL, select a banner or record impressions.

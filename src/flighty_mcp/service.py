@@ -167,6 +167,8 @@ def filter_flights(
                     info["assignedAircraft"].setdefault("status", "UNKNOWN")
                 elif "predicted" in info:
                     info["predicted"].setdefault("predictedPercent", 0)
+                elif "information" in info:
+                    info["information"].setdefault("reason", "UNSPECIFIED")
                 summary["flight_connectivity"] = info
         if details:
             summary["record"] = record

@@ -9,7 +9,7 @@
 ![macOS](https://img.shields.io/badge/macOS-supported-000000?logo=apple&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-supported-FCC624?logo=linux&logoColor=black)
 
-**Schema Support:** Flighty 4.12.5 (build 4919)
+**Schema Support:** Flighty 4.12.7 (build 4929)
 
 An unofficial MCP server for [Flighty](https://flighty.com). Let your AI assistant
 read your flights and the flights your Flighty Friends share with you, search
@@ -37,12 +37,12 @@ default. Account deletion is disabled.**
 | ✈️ | List upcoming, past, archived and manual flights; filter by route or date |
 | 👥 | See shared flights and manage your alert and Live Activity preferences for each Flighty Friend |
 | 🛬 | Read arrival forecasts for the last 7, 30 and 60 days when Flighty supplies them |
-| 📶 | Check Wi-Fi status for an assigned aircraft or see a prediction based on the route or subfleet |
+| 📶 | Check a plane’s Wi-Fi status, see a prediction or find out why an estimate is missing |
 | 🔍 | Search flights, airports, airlines and aircraft |
 | 📡 | Check flight details, airport boards, status and radar data |
 | 📝 | Manage tracked flights, notes, seats, bookings and manual entries |
 | ⏱️ | Preview departure travel estimates and read/manage When to Leave plans |
-| 🧩 | 58 tools, 50 sync actions and 377 protobuf definitions |
+| 🧩 | 58 tools, 50 sync actions and 382 protobuf definitions |
 | 🔐 | Your Flighty account token stays in your own setup |
 | 🐳 | Public, ready-to-run Docker image for Intel/AMD and Apple Silicon |
 
@@ -53,7 +53,27 @@ settings) and account deletion have not been live-tested. Additional account and
 integration features also have automated/mock coverage only; see
 [test coverage](docs/testing.md#live-validation-status).
 
-### New in Flighty 4.12.5 support
+### New in Flighty 4.12.7 support
+
+**“Check my next flight for Starlink. If there's no prediction, does Flighty say why?”**
+
+Flighty can now explain that it hasn't detected the provider on this aircraft
+type or that it doesn't have a prediction yet. Wi-Fi availability is **unknown**
+in both cases. The MCP keeps these explanations separate from a 0% prediction
+and an assigned aircraft with a reported “no.”
+
+**Wi-Fi lookups are off by default**, matching Flighty iOS 4.12.7. Ask about
+Wi-Fi or Starlink to opt in for one `get_flight` or `search_flights` call
+with `include_connectivity=true`. Flight lists show any explanations already
+synced for you or your Flighty Friends. These reads leave your settings alone
+and send no diagnostics.
+
+`get_static_assets` also recognizes Flighty’s flight-list promotion metadata.
+The MCP does not download or display promotions. See the
+[example prompts](docs/releases/v0.3.0.md), [API changes](docs/api.md#flighty-4127-additions)
+and [test coverage](docs/testing.md#flighty-4127-coverage).
+
+### More things to ask
 
 | Ask your assistant | What the MCP can return or change |
 | --- | --- |
@@ -65,18 +85,6 @@ integration features also have automated/mock coverage only; see
 Flighty decides which data to send. A missing forecast or Wi-Fi record means
 **unknown**. When Flighty supplies an expiry time, the flight lists flag
 stale forecasts with `arrival_forecast_expired`.
-
-**Wi-Fi lookups are off by default**, matching Flighty iOS 4.12.5. Ask your
-assistant to check Wi-Fi or Starlink, or pass `include_connectivity=true` to
-`get_flight` or `search_flights`. This applies to one request. No account or
-device setting changes. Flight lists still show any data Flighty already sent.
-See [example prompts](docs/releases/v0.2.0.md) and
-[test coverage](docs/testing.md#flighty-4125-coverage).
-
-The update also decodes expanded in-flight diagnostics. Reading connectivity
-doesn't run network probes or submit reports. See the
-[4.12.5 API changes](docs/api.md#flighty-4125-additions) for field names,
-advanced actions and the limits of schema support.
 
 ## ⚡ Quickstart: AI first
 
@@ -160,7 +168,7 @@ Docker, use the [Python install](#local-without-docker) instead.
 `docker pull ghcr.io/swiftyspiffy/flighty-mcp:latest` and restart your MCP
 client. For an installation made with the Python command below, repeat it
 with `uv tool install --force`. Check `get_endpoint_catalog` for
-`app_contract` equal to `4.12.5 (4919)`. If you override the User-Agent or
+`app_contract` equal to `4.12.7 (4929)`. If you override the User-Agent or
 supply a build token, see [version settings](docs/usage.md#configuration).
 
 ### 3. Try it
@@ -331,7 +339,7 @@ Tests use synthetic fixtures and block unmocked upstream traffic. See
 
 CI publishes `ghcr.io/swiftyspiffy/flighty-mcp:latest` after checks pass on `main`.
 Images support `linux/amd64` and `linux/arm64`. Each build also has a `sha-<commit>`
-tag. Version tags such as `v0.2.0` additionally publish `:0.2.0`. No Flighty
+tag. Version tags such as `v0.3.0` additionally publish `:0.3.0`. No Flighty
 credentials are needed to build or publish. See [release notes for maintainers](docs/releases.md).
 
 ## 📝 License

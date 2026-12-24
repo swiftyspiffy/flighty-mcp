@@ -1,6 +1,6 @@
 # Feature parity
 
-How Flighty 4.12.5 (build 4919) maps to this server's tools.
+How Flighty 4.12.7 (build 4929) maps to this server's tools.
 
 Every tool is either an API operation or a view the app shows. The API reference
 ([endpoints](endpoints.md), [sync actions](sync-actions.md)) covers the
@@ -19,7 +19,7 @@ when a new app version ships.
 | Friends' flights in the flight list and on the map, with a friend filter | ✅ | `list_friend_flights` |
 | Flight details, status, timeline and inbound aircraft | ✅ | `get_flight`, `poll_flight`, `lookup_aircraft` |
 | Flight arrival forecasts | ✅ | `list_flights`, `list_friend_flights`, `search_flights`, `get_flight` and other replies containing a flight, when supplied |
-| Aircraft Wi-Fi status and route or subfleet predictions | ✅ | Opt in per request with `include_connectivity=true` on `get_flight` or `search_flights`. Flight lists, subscriptions, `poll_flight` and `get_account_records('remoteFlightConnectivity')` also decode supplied records. |
+| Aircraft Wi-Fi status, predictions and explanations for missing estimates | ✅ | Opt in per request with `include_connectivity=true` on `get_flight` or `search_flights`. Flight lists, subscriptions, `poll_flight` and `get_account_records('remoteFlightConnectivity')` also decode supplied records. |
 | Historical forecast flight pages and connectivity detail lookup | ❌ | Response schemas are available via `get_schema`. No separate request contract was verified. |
 | Track, archive, mark as My Flight, remove | ✅ | `subscribe_flight`, `set_flight_archived`, `set_flight_mine`, `delete_flight` |
 | Manual flights | ✅ | `upsert_manual_flight` |
@@ -71,6 +71,10 @@ when a new app version ships.
 | In-flight connectivity and MetricKit reports | ⚙️ | `apply_changes` accepts caller-supplied reports including DNS, reachability and edge timings. See [Telemetry](usage.md#telemetry). |
 
 ## Device-only
+
+In 4.12.7, `get_static_assets` identifies the flight-list promotion asset
+and `get_schema` describes its format. The app handles banner selection,
+past-flight upgrade offers and Passport sharing and replay locally.
 
 The 4.12.5 client changes local When to Leave calculations, Passport banner
 rendering and device network diagnostics. The MCP reads server estimates and

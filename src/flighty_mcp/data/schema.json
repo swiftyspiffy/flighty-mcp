@@ -9,7 +9,8 @@
       "CALENDAR_PARSING_CONFIG": 4,
       "APP_ABOUT": 5,
       "PASSPORTS": 6,
-      "USER_STATS_DISTRIBUTIONS": 7
+      "USER_STATS_DISTRIBUTIONS": 7,
+      "FLIGHT_LIST_AD_GROUP": 8
     }
   },
   "GetStaticAssetsResponse": {
@@ -13570,6 +13571,15 @@
         "repeated": false,
         "optional": true,
         "type": "uint32"
+      },
+      {
+        "number": 8,
+        "name": "information",
+        "json_name": "information",
+        "repeated": false,
+        "optional": false,
+        "type": "RemoteFlightConnectivity.Information",
+        "oneof": "state"
       }
     ]
   },
@@ -14273,6 +14283,154 @@
         "optional": false,
         "type": "bool",
         "oneof": "change"
+      }
+    ]
+  },
+  "RemoteFlightConnectivity.Information": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "provider",
+        "json_name": "provider",
+        "repeated": false,
+        "optional": false,
+        "type": "RemoteConnectivityProvider"
+      },
+      {
+        "number": 2,
+        "name": "qualityTier",
+        "json_name": "qualityTier",
+        "repeated": false,
+        "optional": true,
+        "type": "RemoteConnectivityQualityTier"
+      },
+      {
+        "number": 3,
+        "name": "reason",
+        "json_name": "reason",
+        "repeated": false,
+        "optional": false,
+        "type": "RemoteFlightConnectivity.Information.Reason"
+      },
+      {
+        "number": 4,
+        "name": "operatingAirlineId",
+        "json_name": "operatingAirlineId",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 5,
+        "name": "aircraftTypeCode",
+        "json_name": "aircraftTypeCode",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      }
+    ]
+  },
+  "RemoteFlightConnectivity.Information.Reason": {
+    "kind": "enum",
+    "values": {
+      "UNSPECIFIED": 0,
+      "NO_DETECTION_ON_TYPE": 1,
+      "NO_PREDICTION_YET": 2
+    }
+  },
+  "CMSFlightListAdGroupProto": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "timestamp",
+        "json_name": "timestamp",
+        "repeated": false,
+        "optional": true,
+        "type": "google.protobuf.Timestamp"
+      },
+      {
+        "number": 2,
+        "name": "free",
+        "json_name": "free",
+        "repeated": false,
+        "optional": true,
+        "type": "CMSFlightListAdGroupProto.Group"
+      },
+      {
+        "number": 3,
+        "name": "comp",
+        "json_name": "comp",
+        "repeated": false,
+        "optional": true,
+        "type": "CMSFlightListAdGroupProto.Group"
+      }
+    ]
+  },
+  "CMSFlightListAdGroupProto.Ad": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "ad_id",
+        "json_name": "adId",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 2,
+        "name": "title",
+        "json_name": "title",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 3,
+        "name": "body",
+        "json_name": "body",
+        "repeated": false,
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "number": 4,
+        "name": "paywall_start_screen",
+        "json_name": "paywallStartScreen",
+        "repeated": false,
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "number": 5,
+        "name": "weight",
+        "json_name": "weight",
+        "repeated": false,
+        "optional": false,
+        "type": "double"
+      }
+    ]
+  },
+  "CMSFlightListAdGroupProto.Group": {
+    "kind": "message",
+    "fields": [
+      {
+        "number": 1,
+        "name": "ad_load",
+        "json_name": "adLoad",
+        "repeated": false,
+        "optional": false,
+        "type": "uint32"
+      },
+      {
+        "number": 2,
+        "name": "ads",
+        "json_name": "ads",
+        "repeated": true,
+        "optional": false,
+        "type": "CMSFlightListAdGroupProto.Ad"
       }
     ]
   }

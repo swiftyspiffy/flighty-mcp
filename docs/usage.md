@@ -23,7 +23,7 @@ Additional environment variables:
 | --- | --- | --- |
 | `FLIGHTY_DEVICE_ID` | omitted | Existing registered device ID; no automatic registration |
 | `FLIGHTY_LOCALE` | `en_US` | Request locale |
-| `FLIGHTY_USER_AGENT` | `Flighty 4.12.5 (4919) com.flightyapp.flighty` | Request client identifier |
+| `FLIGHTY_USER_AGENT` | `Flighty 4.12.7 (4929) com.flightyapp.flighty` | Request client identifier |
 | `FLIGHTY_BUILD_TOKEN` / `FLIGHTY_BUILD_TOKEN_FILE` | omitted | Optional app build credential. If used, match it to the User-Agent build. Choose one source and keep it private. |
 
 Updating the server changes its default User-Agent. An explicit override
@@ -44,8 +44,17 @@ pass the same option to `search_flights`. It defaults to `false` on every call.
 Look up the flight ID in `data.flightConnectivity` for details or
 `data.response.flightConnectivity` for search. An `assignedAircraft` record
 describes the assigned plane. A `predicted` percentage estimates the likelihood
-based on the route or subfleet. Treat a missing record as unknown. These
-lookups work with writes and telemetry disabled.
+based on the route or subfleet. An `information` object explains a missing
+estimate. For example, ask “Compare the Starlink predictions and tell me why
+any estimates are missing.”
+
+- `NO_DETECTION_ON_TYPE` means Flighty hasn't detected the provider on that aircraft type.
+- `NO_PREDICTION_YET` means Flighty doesn't have a prediction yet.
+- A missing record or an unspecified reason gives no further explanation.
+
+Keep all of these results in the unknown category. Only report a percentage
+from `predicted` or an explicit negative status from `assignedAircraft`.
+These lookups work with writes and telemetry disabled.
 
 ## HTTP credentials
 

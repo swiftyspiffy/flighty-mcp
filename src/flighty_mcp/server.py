@@ -125,8 +125,9 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
         filters accept IATA, name or ID text. Sorted by departure time, earliest first.
         Pagination is local after a complete, cached, bodyless account sync. limit 1..200.
         Flights can include arrival_forecast and flight_connectivity when synced.
-        Check arrival_forecast_expired when present. Distinguish assignedAircraft from
-        predicted connectivity. Missing data is unknown.
+        Check arrival_forecast_expired when present. Distinguish assignedAircraft
+        from predicted connectivity. An information reason explains a missing
+        prediction. Wi-Fi availability remains unknown in that case.
         For Wi-Fi or Starlink requests, use get_flight with include_connectivity=true.
         details=true also includes the full decoded user-flight record.
         """
@@ -180,7 +181,8 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
         when='past' or 'all' for their history. Each flight includes friend
         {user_id, first_name, full_name}, friend_is_traveling (false when they track it
         for someone else) and alert_tier (your alert setting for that flight, if any).
-        Includes arrival_forecast and flight_connectivity when synced.
+        Includes arrival_forecast and flight_connectivity when synced. An information
+        reason or missing connectivity leaves Wi-Fi availability unknown.
         For Wi-Fi or Starlink requests, use get_flight with include_connectivity=true.
         These flights belong to your friends: they are read-only here, and the
         flight-editing tools only change your own flights. Date filters are YYYY-MM-DD
@@ -289,6 +291,8 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
         It applies to this search only. A missing record means unknown.
         When supplied, response.flights includes arrivalForecast on individual flights
         and response.flightConnectivity maps flight IDs to connectivity records.
+        Compare assignedAircraft and predicted separately. Report information.reason
+        as an explanation for an unavailable estimate. Never score it as 0% or NO.
         """
         try:
             datetime.strptime(departure_date, "%Y-%m-%d")
@@ -325,8 +329,10 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
         Does not add the flight. Returns allFlights, traveler profiles, manualFlights
         and airport status when supplied. Check flights for arrivalForecast.
         Set include_connectivity=true only when the user asks about Wi-Fi or Starlink.
-        It applies to this lookup only. In flightConnectivity distinguish assignedAircraft
-        from predicted. A missing record means unknown. Account tokens are redacted.
+        It applies to this lookup only. Distinguish assignedAircraft from predicted in
+        flightConnectivity. Report information.reason when available. NO_DETECTION_ON_TYPE
+        means no detection for that aircraft type. NO_PREDICTION_YET means no estimate
+        yet. Wi-Fi remains unknown for either reason or a missing record. Tokens are redacted.
         """
         return await api.request(
             "get_flight",

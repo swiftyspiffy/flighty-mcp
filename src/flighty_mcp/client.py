@@ -26,7 +26,7 @@ from .config import API_BASE, MIN_SYNC_INTERVAL, SCHEMA_VERSION, Settings
 from .endpoints import ENDPOINTS, TELEMETRY_ACTIONS
 from .errors import FlightyError, TelemetryDisabled, WritesDisabled
 
-# Flighty 4.12.5 stamps every POST /v1/sync/full (bodyless download or change batch).
+# Flighty 4.12.7 stamps every POST /v1/sync/full (bodyless download or change batch).
 SENT_AT_OPERATIONS = frozenset({"sync_account", "apply_changes"})
 
 
