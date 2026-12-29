@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .errors import FlightyError
+from .tool_groups import TOOL_GROUPS
 
 API_BASE = "https://api.flightyapp.com"
 WEBSOCKET_URL = "wss://websockets.flightyapp.com/ws"
@@ -64,6 +65,16 @@ class Settings:
     allow_destructive_writes: bool = False
     allow_social_writes: bool = False
     allow_account_writes: bool = False
+    tool_groups: tuple[str, ...] = ("all",)
+
+    def __post_init__(self) -> None:
+        if self.tool_groups == ("all",):
+            return
+        if not self.tool_groups or any(group not in TOOL_GROUPS for group in self.tool_groups):
+            raise FlightyError(
+                "Invalid FLIGHTY_TOOL_GROUPS. Use 'all' alone or a comma-separated selection "
+                f"from {', '.join(TOOL_GROUPS)}. Empty entries are invalid."
+            )
 
     def write_flags(self) -> dict[str, bool]:
         """Only public permission settings, safe to include in MCP discovery."""
@@ -82,8 +93,10 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> Settings:
+        groups = os.environ.get("FLIGHTY_TOOL_GROUPS", "all").split(",")
         try:
             settings = cls(
+                tool_groups=tuple(dict.fromkeys(group.strip().lower() for group in groups)),
                 build_token=secret_env("FLIGHTY_BUILD_TOKEN"),
                 device_id=os.environ.get("FLIGHTY_DEVICE_ID", "").strip(),
                 locale=os.environ.get("FLIGHTY_LOCALE", "en_US").strip(),

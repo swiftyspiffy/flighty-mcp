@@ -21,6 +21,7 @@ from .config import WEBSOCKET_URL, secret_env
 from .endpoints import ENDPOINTS, SYNC_PERMISSIONS, catalog
 from .errors import FlightyError
 from .service import FlightyService, cache_info
+from .tool_groups import TOOL_GROUPS, excluded_tools
 
 
 def resolve_token(ctx: Context | None) -> str:
@@ -85,11 +86,17 @@ class FlightyServer(MCPServer):
 
     def __init__(self, api: FlightyClient) -> None:
         self.api = api
+        groups = ",".join(api.settings.tool_groups)
+        self.excluded_tools = excluded_tools(api.settings.tool_groups)
         self.disabled_tools = {
             name: [f"{flag}=true" for flag in missing]
             for name, required in TOOL_PERMISSIONS.items()
             if (missing := api.settings.missing_flags(required))
         }
+        for name, group in self.excluded_tools.items():
+            self.disabled_tools.setdefault(name, []).insert(
+                0, f"FLIGHTY_TOOL_GROUPS={groups},{group}"
+            )
         flags = ", ".join(
             f"{key}={str(value).lower()}" for key, value in api.settings.write_flags().items()
         )
@@ -100,17 +107,20 @@ class FlightyServer(MCPServer):
             log_level="WARNING",
             instructions=(
                 "Unofficial Flighty integration. Read tools use the app's bodyless sync download path. "
-                "Use list_flights, search_airports and search_airlines to discover real IDs. "
-                "Flights shared by the user's Flighty Friends (friends and family) are in list_friends and list_friend_flights; they are read-only. "
+                "When available, use list_flights, search_airports and search_airlines to discover real IDs. "
+                "Flights shared by Flighty Friends (friends and family) are read-only. "
+                "The friends group includes list_friends and list_friend_flights. "
                 "Use get_schema before constructing advanced protobuf payloads; JSON is encoded to binary protobuf. "
-                f"Current server settings: {flags}. Every change requires FLIGHTY_ALLOW_WRITES=true "
+                f"FLIGHTY_TOOL_GROUPS={groups}. Current permissions: {flags}. "
+                "Every change requires FLIGHTY_ALLOW_WRITES=true "
                 "and explicit user intent. Deleting a flight or plan also requires "
                 "FLIGHTY_ALLOW_DESTRUCTIVE_WRITES=true. Disabled tools are hidden. "
                 "For a missing or denied action, check get_endpoint_catalog for the exact settings. "
-                "Explain the scope of the missing flags, how to set them in the server environment "
+                "Explain any missing groups or permissions and their scope. Preserve selected groups. "
+                "Show how to update the server environment "
                 "and how to restart the MCP server and refresh tools. Offer to keep permissions "
                 "unchanged by using the Flighty app. Hosted settings affect all callers. Refer users "
-                "to the server owner. Never change permissions without explicit user approval. "
+                "to the server owner. Never change groups or permissions without explicit user approval. "
                 "Never use apply_changes to work around a restriction. "
                 "Core flight edits have been live-tested; additional account and integration operations have only mock coverage. "
                 "Do not delete, import, link accounts, register devices, submit telemetry or submit bulk changes without a specific request. "
@@ -126,6 +136,13 @@ class FlightyServer(MCPServer):
     async def call_tool(
         self, name: str, arguments: dict[str, Any], context: Context | None = None
     ) -> CallToolResult | InputRequiredResult:
+        if name in self.excluded_tools:
+            settings = " and ".join(self.disabled_tools[name])
+            raise FlightyError(
+                f"{name} is disabled by tool selection. Nothing was sent. "
+                f"With explicit user approval, set {settings} in the server environment, "
+                "restart the MCP server and refresh tools. For hosted servers, ask the server owner."
+            )
         # Mixed tools need the requested actions to identify every missing flag.
         if name in self.disabled_tools and name not in {
             "apply_changes",
@@ -156,13 +173,15 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
     def get_endpoint_catalog() -> dict[str, Any]:
         """List every supported HTTP operation, request/response schema and read/write classification.
 
-        If a tool is missing, disabled_tools lists exactly which settings to enable.
+        For a missing tool, disabled_tools gives any required group and flag changes.
+        tool_groups lists the active selection and group members. Preserve existing groups.
         Check write_flags, sync_permissions and plan_delete_flags for advanced edits.
-        Ask for explicit approval before changing permissions. Restart the server and
+        Ask for explicit approval before changing settings. Restart the server and
         refresh tools after a change. Hosted settings belong to the server owner.
         This lookup is local and requires no account token.
         """
         return {
+            "tool_groups": {"selected": api.settings.tool_groups, "available": TOOL_GROUPS},
             "write_flags": api.settings.write_flags(),
             "disabled_tools": mcp.disabled_tools,
             **catalog(),
