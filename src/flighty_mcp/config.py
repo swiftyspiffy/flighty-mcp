@@ -12,6 +12,13 @@ API_BASE = "https://api.flightyapp.com"
 WEBSOCKET_URL = "wss://websockets.flightyapp.com/ws"
 MIN_SYNC_INTERVAL = 60.0
 
+WRITES = "FLIGHTY_ALLOW_WRITES"
+DESTRUCTIVE = "FLIGHTY_ALLOW_DESTRUCTIVE_WRITES"
+SOCIAL = "FLIGHTY_ALLOW_SOCIAL_WRITES"
+ACCOUNT = "FLIGHTY_ALLOW_ACCOUNT_WRITES"
+ACCOUNT_DELETION = "FLIGHTY_ALLOW_ACCOUNT_DELETION"
+TELEMETRY = "FLIGHTY_ALLOW_TELEMETRY"
+
 SCHEMA_VERSION = "4.12.7"
 APP_CONTRACT = f"{SCHEMA_VERSION} (4929)"
 USER_AGENT = f"Flighty {APP_CONTRACT} com.flightyapp.flighty"
@@ -48,12 +55,30 @@ class Settings:
     user_agent: str = USER_AGENT
     allow_writes: bool = True
     allow_account_deletion: bool = False
-    allow_telemetry: bool = True
+    allow_telemetry: bool = False
     timeout: float = 60.0
     cache_ttl: float = 120.0
     max_pages: int = 100
     max_response_bytes: int = 32 * 1024 * 1024
     max_cache_accounts: int = 8
+    allow_destructive_writes: bool = False
+    allow_social_writes: bool = False
+    allow_account_writes: bool = False
+
+    def write_flags(self) -> dict[str, bool]:
+        """Only public permission settings, safe to include in MCP discovery."""
+        return {
+            WRITES: self.allow_writes,
+            DESTRUCTIVE: self.allow_destructive_writes,
+            SOCIAL: self.allow_social_writes,
+            ACCOUNT: self.allow_account_writes,
+            ACCOUNT_DELETION: self.allow_account_deletion,
+            TELEMETRY: self.allow_telemetry,
+        }
+
+    def missing_flags(self, required: tuple[str, ...]) -> list[str]:
+        flags = self.write_flags()
+        return [name for name in required if not flags[name]]
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -63,9 +88,12 @@ class Settings:
                 device_id=os.environ.get("FLIGHTY_DEVICE_ID", "").strip(),
                 locale=os.environ.get("FLIGHTY_LOCALE", "en_US").strip(),
                 user_agent=os.environ.get("FLIGHTY_USER_AGENT", USER_AGENT).strip(),
-                allow_writes=env_bool("FLIGHTY_ALLOW_WRITES", default=True),
-                allow_account_deletion=env_bool("FLIGHTY_ALLOW_ACCOUNT_DELETION"),
-                allow_telemetry=env_bool("FLIGHTY_ALLOW_TELEMETRY", default=True),
+                allow_writes=env_bool(WRITES, default=True),
+                allow_destructive_writes=env_bool(DESTRUCTIVE),
+                allow_social_writes=env_bool(SOCIAL),
+                allow_account_writes=env_bool(ACCOUNT),
+                allow_account_deletion=env_bool(ACCOUNT_DELETION),
+                allow_telemetry=env_bool(TELEMETRY),
                 timeout=float(os.environ.get("FLIGHTY_TIMEOUT", "60")),
                 cache_ttl=float(os.environ.get("FLIGHTY_CACHE_TTL", "120")),
                 max_pages=int(os.environ.get("FLIGHTY_MAX_PAGES", "100")),

@@ -170,7 +170,7 @@ def test_report_contract_is_discoverable() -> None:
     assert proto.describe("InFlightConnectivity")["count"] == 27
 
 
-async def test_report_action_is_sent_by_default_through_mcp(writer: FlightyClient) -> None:
+async def test_report_action_is_sent_when_enabled_through_mcp(writer: FlightyClient) -> None:
     route = respx.post(SYNC).respond(200, content=b"", headers=PROTOBUF)
     server = create_server(writer)
     payload = {"reportId": "r", "readings": [{"atMs": "5", "ping": {"outcome": "REPLY"}}]}

@@ -70,12 +70,16 @@ add `"-e", "FLIGHTY_ALLOW_WRITES"` before the image name in `args`, then add:
 FLIGHTY_ALLOW_WRITES = "false"
 ```
 
-Restart your client. Account deletion remains off. On a hosted connection, the
-server owner controls whether writes are enabled.
+To allow flight deletion, set `FLIGHTY_ALLOW_WRITES = "true"` and
+`FLIGHTY_ALLOW_DESTRUCTIVE_WRITES = "true"` in that table. For Docker add
+`"-e", "FLIGHTY_ALLOW_DESTRUCTIVE_WRITES"` before the image name as well.
+Restart the MCP server and refresh tools. This permits other destructive
+changes too. Restore the previous settings afterward for temporary access.
 
-To refuse app telemetry submissions, set `FLIGHTY_ALLOW_TELEMETRY` to `"false"` the
-same way (see [Telemetry](usage.md#telemetry)). On a hosted connection, the server
-owner controls this setting too.
+[Social, account, deletion and telemetry permissions](usage.md#writes)
+are off by default. To check a missing tool, ask the assistant to inspect
+`get_endpoint_catalog`. On a hosted connection the server owner controls
+these settings for all callers.
 
 ## If it does not connect
 

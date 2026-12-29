@@ -84,8 +84,15 @@ and add `-e FLIGHTY_ALLOW_WRITES` before the image name when registering the ser
 If `flighty` is already registered, update its personal configuration instead of
 adding a duplicate. See [configuration](../README.md) for other options.
 
-To refuse app telemetry submissions, pass `FLIGHTY_ALLOW_TELEMETRY=false` the same
-way (see [Telemetry](usage.md#telemetry)).
+To allow flight deletion, pass both `FLIGHTY_ALLOW_WRITES=true` and
+`FLIGHTY_ALLOW_DESTRUCTIVE_WRITES=true` the same way. Restart the MCP server
+and refresh tools. This permits other destructive changes too. Restore the
+previous settings afterward for temporary access.
+
+[Social, account, deletion and telemetry permissions](usage.md#writes)
+are off by default. To check a missing tool, ask the assistant to inspect
+`get_endpoint_catalog`. On a hosted connection the server owner controls
+these settings for all callers.
 
 ## If it does not connect
 

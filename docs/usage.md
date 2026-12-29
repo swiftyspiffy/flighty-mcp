@@ -69,16 +69,63 @@ instances behind HTTPS and an access boundary you control.
 
 ## Writes
 
-Writes are enabled by default. To use read-only mode:
+Ordinary writes are enabled by default. Set `FLIGHTY_ALLOW_WRITES=false` to
+block **all** changes, including actions with a separate opt-in. Read-only
+mode still supports searches, flight and friend lists, Wi-Fi lookups and plan
+previews. The server advertises only tools available with the current settings.
 
-```bash
-export FLIGHTY_ALLOW_WRITES=false
+### When a tool is missing
+
+Ask the assistant to check `get_endpoint_catalog`. This local lookup works
+without an account token. `write_flags` shows the configured values and
+`disabled_tools` gives the exact settings missing for each hidden tool.
+`sync_permissions` lists the flags for each advanced action. For a plan
+deletion use `plan_delete_flags`. The server also sends the current settings
+during MCP initialization. A call from a client with an outdated tool list
+returns instructions if the operation has been disabled.
+
+For example, to delete a flight from a read-only installation, either delete it
+in Flighty or enable both settings in the MCP server environment.
+
+```dotenv
+FLIGHTY_ALLOW_WRITES=true
+FLIGHTY_ALLOW_DESTRUCTIVE_WRITES=true
 ```
 
-Mutation tools check this flag before sending requests. Destructive operations
-also require explicit tool confirmation. Account deletion additionally requires
-`FLIGHTY_ALLOW_ACCOUNT_DELETION=true` and the exact account ID as confirmation.
-Leave that switch off for ordinary use.
+The second flag also permits other destructive operations, including bulk
+flight deletion. Confirmation is still required. For a one-time change, restore
+your previous settings afterward. Restart the MCP server and refresh the client's
+tools after each configuration change. For Docker stdio, pass each setting into
+the container as shown in the [Codex](chatgpt-codex.md#adding-and-editing-flights)
+and [Claude](claude.md#adding-and-editing-flights) guides. A hosted server's
+owner controls these settings for **all** callers.
+
+Agents should explain the missing permissions and their scope, offer the
+in-app alternative and get explicit approval before changing configuration.
+A request to delete a flight alone does not authorize changing server settings.
+
+### Permission combinations
+
+Every write requires `FLIGHTY_ALLOW_WRITES=true`. The following flags default
+to `false`. If an operation spans categories, all applicable flags are required.
+
+| Additional setting | Examples |
+| --- | --- |
+| None | Add or archive a flight, edit a ticket or note, save or disable a departure plan, change your alerts for one friend |
+| `FLIGHTY_ALLOW_DESTRUCTIVE_WRITES` | Delete one or more flights, a departure plan or a favorite airport |
+| `FLIGHTY_ALLOW_SOCIAL_WRITES` | Create a share link, subscribe to shared flights, invite a friend or change sharing permissions |
+| `FLIGHTY_ALLOW_ACCOUNT_WRITES` | Change a profile or global notifications, register a device, request an export, upload location or a receipt |
+| Social and destructive | Revoke a friendship |
+| Account and destructive | Remove a profile photo, disconnect TripIt, remove a forwarding address, link accounts, run a calendar or bulk import |
+| `FLIGHTY_ALLOW_TELEMETRY` | Submit [app diagnostics or attribution](#telemetry) |
+| `FLIGHTY_ALLOW_ACCOUNT_DELETION` | Delete the account. This independent switch also requires exact account ID confirmation |
+
+See the full [endpoint](endpoints.md) and [sync action](sync-actions.md) tables.
+`apply_changes` and `change_when_to_leave_plan` remain available for ordinary
+edits. The server checks the specific actions before sending a request.
+If any action is disallowed, the entire batch is refused. Destructive actions
+require confirmation even after opt-in. `delete_flight` requires the exact
+flight ID and destructive sync batches require `confirm_destructive=true`.
 
 `update_ticket` fetches current ticket data and preserves the other editable
 booking, seat, cabin and flight-reason values. Flighty controls ticket timestamps
@@ -98,11 +145,11 @@ the read tools to verify the saved values before attempting another write.
 
 This server has no telemetry of its own. It contacts only Flighty, and only when a
 tool or resource is used. Some Flighty operations exist to upload the app's
-telemetry. The tools can submit them, and that is allowed by default. To refuse
-all of them:
+telemetry. These submissions are disabled by default. To permit explicit
+submissions, enable writes and set the following variable.
 
 ```bash
-export FLIGHTY_ALLOW_TELEMETRY=false
+export FLIGHTY_ALLOW_TELEMETRY=true
 ```
 
 The setting covers every telemetry submission the server supports:
@@ -123,8 +170,9 @@ and `X-Flighty-Sent-At`) are part of the protocol and are always sent.
 Reading flight connectivity or arrival forecasts works independently of this
 setting. The server never performs DNS or captive portal probes.
 
-`sync_account` reports the current setting as `telemetry_enabled`, and
-`get_endpoint_catalog` lists the covered operations under `telemetry`.
+`sync_account` reports effective permissions after applying the main write
+switch, including `telemetry_enabled`. `get_endpoint_catalog` lists the covered
+operations under `telemetry`.
 
 ## Request pacing
 

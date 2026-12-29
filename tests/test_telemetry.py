@@ -1,4 +1,4 @@
-"""FLIGHTY_ALLOW_TELEMETRY: app telemetry is allowed by default and can be switched off."""
+"""FLIGHTY_ALLOW_TELEMETRY: app telemetry requires explicit opt-in."""
 
 from __future__ import annotations
 
@@ -46,9 +46,9 @@ def test_classification() -> None:
     assert catalog()["operations"]["submit_attribution"]["telemetry"] is True
 
 
-def test_allowed_by_default_and_env_switch(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert Settings().allow_telemetry
-    assert Settings.from_env().allow_telemetry
+def test_disabled_by_default_and_env_switch(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert not Settings().allow_telemetry
+    assert not Settings.from_env().allow_telemetry
     for value, expected in (("false", False), ("0", False), ("true", True), ("1", True)):
         monkeypatch.setenv("FLIGHTY_ALLOW_TELEMETRY", value)
         assert Settings.from_env().allow_telemetry is expected
@@ -64,7 +64,7 @@ def test_switch_is_independent_of_writes(monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 @pytest.mark.parametrize("action", sorted(TELEMETRY_BODIES))
-async def test_every_telemetry_action_sent_by_default(writer: FlightyClient, action: str) -> None:
+async def test_every_telemetry_action_sent_when_enabled(writer: FlightyClient, action: str) -> None:
     route = respx.post(SYNC).respond(200, content=b"", headers=PROTOBUF)
     await writer.apply_changes(TOKEN, [{action: TELEMETRY_BODIES[action]}])
     assert route.called
@@ -123,7 +123,7 @@ async def test_writes_disabled_takes_precedence() -> None:
 async def test_mcp_boundary_and_status_reporting(quiet: FlightyClient) -> None:
     route = respx.post(SYNC).respond(200, content=b"", headers=PROTOBUF)
     server = create_server(quiet)
-    with pytest.raises(ToolError, match="FLIGHTY_ALLOW_TELEMETRY=false"):
+    with pytest.raises(ToolError, match="FLIGHTY_ALLOW_TELEMETRY=true"):
         await server.call_tool(
             "apply_changes", {"changes": [{"inFlightConnectivityReportAction": {}}]}
         )
@@ -136,5 +136,5 @@ async def test_mcp_boundary_and_status_reporting(quiet: FlightyClient) -> None:
     status = await server.call_tool("sync_account", {})
     assert status.structured_content["telemetry_enabled"] is False
     tools = {tool.name: tool for tool in await server.list_tools()}
-    assert "FLIGHTY_ALLOW_TELEMETRY" in (tools["submit_attribution"].description or "")
+    assert "submit_attribution" not in tools
     assert "FLIGHTY_ALLOW_TELEMETRY" in (tools["apply_changes"].description or "")

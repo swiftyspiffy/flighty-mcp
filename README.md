@@ -21,8 +21,8 @@ Works locally or in Docker, over stdio or streamable HTTP.
 **Flighty does NOT need to be open or running.** Once you have your account token,
 the MCP connects directly to Flighty's servers.
 
-Not affiliated with or endorsed by Flighty. **Adding and editing are enabled by
-default. Account deletion is disabled.**
+Not affiliated with or endorsed by Flighty. **Ordinary flight edits are enabled
+by default. Deletion, sharing, account changes and telemetry require opt-in.**
 
 ## ✅ Requirements
 
@@ -42,7 +42,7 @@ default. Account deletion is disabled.**
 | 📡 | Check flight details, airport boards, status and radar data |
 | 📝 | Manage tracked flights, notes, seats, bookings and manual entries |
 | ⏱️ | Preview departure travel estimates and read/manage When to Leave plans |
-| 🧩 | 58 tools, 50 sync actions and 382 protobuf definitions |
+| 🧩 | 58 tools in total, 40 enabled by default and 28 in read-only mode. Supports 50 sync actions and 382 protobuf definitions |
 | 🔐 | Your Flighty account token stays in your own setup |
 | 🐳 | Public, ready-to-run Docker image for Intel/AMD and Apple Silicon |
 
@@ -104,7 +104,8 @@ Python 3.11+ environment. Do not clone or build the Docker image.
 
 Preserve my existing MCP settings. Guide me through getting the Flighty diagnostic
 attachment using the README, then import its token locally without displaying it
-or committing it. Leave ordinary writes enabled and account deletion disabled.
+or committing it. Preserve existing permission settings. For new installations,
+keep the defaults. Never enable additional permissions without my explicit approval.
 
 Verify the connection and list my upcoming flights using read-only tools.
 If software is missing or my client requires a hosted connection, explain the
@@ -175,7 +176,7 @@ supply a build token, see [version settings](docs/usage.md#configuration).
 
 Ask **“Show my upcoming flights,”** **“What are my friends' upcoming flights?”** or
 **“Find my flights from Seattle last year.”**
-Reading and editing work immediately. Changes should follow your explicit request.
+Reading and ordinary edits work immediately. Changes should follow your explicit request.
 
 ## 📦 Other installation options
 
@@ -245,21 +246,34 @@ number before approving a change.
 
 ## ⚙️ Configuration
 
-Adding and editing flights are enabled by default. For read-only access, set
-`FLIGHTY_ALLOW_WRITES=false` in your server environment and restart your client.
-The app guides above show how to pass this setting into Docker. Account deletion
-stays off unless separately enabled.
+Adding flights, updating seats and notes, archiving flights and changing your
+own alerts for a friend work by default. Set `FLIGHTY_ALLOW_WRITES=false` for
+read-only access. This overrides every other permission.
 
-This server has no telemetry of its own. A few tools can submit Flighty's app
-telemetry when asked; that is allowed by default. To refuse all of it, set
-`FLIGHTY_ALLOW_TELEMETRY=false` (see [Telemetry](docs/usage.md#telemetry)).
+**Missing a tool?** Ask your assistant to check `get_endpoint_catalog` for the
+required settings. For example, deleting a flight requires both
+`FLIGHTY_ALLOW_WRITES=true` and `FLIGHTY_ALLOW_DESTRUCTIVE_WRITES=true`, plus
+confirmation of the flight ID. You can also delete it in Flighty and leave
+your MCP settings unchanged.
+
+Change only the settings you need in the server environment, restart the MCP
+server and refresh your client's tools. See [permission examples](docs/usage.md#writes)
+and the client guides above for Docker setup. Hosted permissions apply to all
+callers and are controlled by the server owner.
+
+**Upgrading from v0.3.0 or earlier?** Review existing settings. Restricted actions
+now need explicit permission. Flighty app telemetry is off by default. An existing
+`FLIGHTY_ALLOW_TELEMETRY=true` still opts in. The MCP collects no telemetry of its own.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `FLIGHTY_TOKEN` / `FLIGHTY_TOKEN_FILE` | none | Account credential for stdio; choose one |
-| `FLIGHTY_ALLOW_WRITES` | `true` | Set to `false` for read-only access |
-| `FLIGHTY_ALLOW_ACCOUNT_DELETION` | `false` | Separate account-deletion permission |
-| `FLIGHTY_ALLOW_TELEMETRY` | `true` | Set to `false` to refuse app telemetry submissions |
+| `FLIGHTY_ALLOW_WRITES` | `true` | Required for all changes. Set to `false` for read-only access |
+| `FLIGHTY_ALLOW_DESTRUCTIVE_WRITES` | `false` | Delete flights or plans, remove data and perform destructive imports |
+| `FLIGHTY_ALLOW_SOCIAL_WRITES` | `false` | Manage friendships, sharing permissions, invitations and links |
+| `FLIGHTY_ALLOW_ACCOUNT_WRITES` | `false` | Change profile, devices, integrations and global settings, request imports or exports |
+| `FLIGHTY_ALLOW_ACCOUNT_DELETION` | `false` | Separate account-deletion permission with exact account ID confirmation |
+| `FLIGHTY_ALLOW_TELEMETRY` | `false` | Allow explicitly requested [Flighty app telemetry](docs/usage.md#telemetry) |
 | `FLIGHTY_CACHE_TTL` | `120` | Account cache lifetime in seconds |
 | `FLIGHTY_TIMEOUT` | `60` | Upstream request timeout in seconds |
 | `FLIGHTY_MAX_PAGES` | `100` | Maximum pages per account sync |

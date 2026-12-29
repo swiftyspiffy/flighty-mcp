@@ -100,8 +100,8 @@ async def test_json_validation_precedes_any_upstream_request(
     assert not respx.calls
 
 
-@pytest.mark.parametrize("operation", ["link_account", "import_calendar"])
-async def test_link_and_calendar_require_confirmation(
+@pytest.mark.parametrize("operation", ["link_account", "import_calendar", "request_bulk_import"])
+async def test_destructive_endpoints_require_confirmation(
     writer: FlightyClient, operation: str
 ) -> None:
     with pytest.raises(ToolError, match="confirm_destructive"):

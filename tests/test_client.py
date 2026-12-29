@@ -219,7 +219,7 @@ async def test_rejects_arbitrary_destination_and_headers(client: FlightyClient) 
 
 
 async def test_account_delete_has_separate_gate(writer: FlightyClient) -> None:
-    with pytest.raises(WritesDisabled, match="separately"):
+    with pytest.raises(WritesDisabled, match="FLIGHTY_ALLOW_ACCOUNT_DELETION=true"):
         await writer.request("delete_account", TOKEN)
     assert not respx.calls
 
@@ -345,7 +345,9 @@ async def test_proto_mutation_envelopes_mock_only(
     endpoint = ENDPOINTS[operation]
     url = API_BASE + endpoint.path.format(**path)
     route = respx.request(endpoint.method, url).respond(200)
-    await writer.request(operation, TOKEN, path=path, payload=body)
+    await writer.request(
+        operation, TOKEN, path=path, payload=body, confirm_destructive=endpoint.destructive
+    )
     expected = (
         {"capabilities": client_capabilities(), **body} if operation == "register_device" else body
     )
