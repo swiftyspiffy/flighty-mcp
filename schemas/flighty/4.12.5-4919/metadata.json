@@ -1,0 +1,29 @@
+{
+  "flighty_version": "4.12.5",
+  "flighty_build": 4919,
+  "counts": {
+    "definitions": 377,
+    "messages": 277,
+    "enums": 100
+  },
+  "documented_corrections": [
+    {
+      "message": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Ping",
+      "field_numbers": [
+        10
+      ],
+      "previous_type": "int32",
+      "corrected_type": "sint32"
+    },
+    {
+      "message": "SyncChangeRequestProto.InFlightConnectivityReportAction.Reading.Request",
+      "field_numbers": [
+        14,
+        17,
+        18
+      ],
+      "previous_type": "int32",
+      "corrected_type": "sint32"
+    }
+  ]
+}
