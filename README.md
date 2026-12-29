@@ -43,7 +43,7 @@ by default. Deletion, sharing, account changes and telemetry require opt-in.**
 | 📝 | Manage tracked flights, notes, seats, bookings and manual entries |
 | ⏱️ | Preview departure travel estimates and read/manage When to Leave plans |
 | 🧩 | 58 tools in total, 40 enabled by default and 28 in read-only mode. Supports 50 sync actions and 382 protobuf definitions |
-| 🔐 | Your Flighty account token stays in your own setup |
+| 🔐 | Use a local token file or supply credentials per HTTP request. See [token security](#token-security). |
 | 🐳 | Public, ready-to-run Docker image for Intel/AMD and Apple Silicon |
 
 Core flight-management features have been live-tested, including creation,
@@ -102,10 +102,11 @@ Prefer the prebuilt ghcr.io/swiftyspiffy/flighty-mcp:latest image if Docker is
 available. Otherwise, install from the repository's source archive in an isolated
 Python 3.11+ environment. Do not clone or build the Docker image.
 
-Preserve my existing MCP settings. Guide me through getting the Flighty diagnostic
-attachment using the README, then import its token locally without displaying it
-or committing it. Preserve existing permission settings. For new installations,
-keep the defaults. Never enable additional permissions without my explicit approval.
+Preserve my existing MCP settings. Guide me through saving the Flighty diagnostic
+attachment locally. Ask for its file path only. Never ask me to paste the token
+or upload the attachment to chat. Import the token locally without displaying it,
+logging it or committing it. Keep the defaults for new installations. Never
+enable additional permissions without my explicit approval.
 
 Verify the connection and list my upcoming flights using read-only tools.
 If software is missing or my client requires a hosted connection, explain the
@@ -117,20 +118,24 @@ iPhone or Mac to get the account token. The steps below also work for manual set
 
 ### 1. Get your Flighty token
 
+**Keep the token and the diagnostic attachment private.** Either can give
+someone access to your account, even if your MCP server is read-only.
+See [token security](#token-security) if you shared either by mistake.
+
 On your iPhone:
 
 1. Open a flight and scroll down its details page to **Report Data Issue**.
 2. **Press and hold that standalone button for about one second.** Use the button
    on the page, not the item inside the flight’s menu.
 3. Choose **Apple Mail** if prompted. Find **CloudKit-Debug-Log.txt** in the draft.
-4. Save the attachment to your computer. If you email it to yourself, replace the
-   support recipient with your own address first.
+4. Transfer the attachment privately to your computer if possible. The email
+   method shown below leaves copies in your mailbox. If you use it, replace
+   the support recipient with your own address before sending.
 5. Open the file in a text editor and find **`Current token:`**. Copy just the long
    value after the colon, without spaces or quotation marks.
 
 [![Six-step illustrated guide to getting your Flighty token](docs/images/flighty-token-guide.png)](docs/images/flighty-token-guide.png)
 
-**Keep this token and the attachment private. They give access to your account.**
 The regular Settings → Help email usually includes only app logs. These steps
 were verified with Flighty 4.11.1; the shortcut may change.
 
@@ -224,6 +229,36 @@ In your client, use:
 Keep the token in your client’s header settings. HTTP requests each need a token;
 setting a token on the container does not replace this step. For a server on
 another computer, see [remote connections](docs/usage.md#http-credentials).
+
+## Token security
+
+Treat your Flighty account token like a long-lived password. Anyone with a
+valid token may be able to read or change your flights directly through
+Flighty's API. Read-only mode and other permissions apply only to requests
+through this MCP server.
+
+Keep the token and `CloudKit-Debug-Log.txt` out of chat, screenshots, logs,
+Git and issue reports. For local installs, the [token file helper](docs/usage.md#token-files)
+can import the token without printing it. Remove unneeded copies of the
+attachment after setup, including mail drafts and sent messages. For hosted
+connections, use HTTPS and choose a server you trust with your account token.
+
+### If your token or attachment was exposed
+
+1. Remove the exposed copy wherever you can. Assume anyone who had access
+   may still have a copy.
+2. In Flighty, open **Settings → Send Feedback** to contact
+   [Flighty support](https://flighty.com/help). Explain what happened and ask
+   whether they can invalidate the exposed token and issue a replacement.
+   Leave out the token and attachment.
+3. If you receive a replacement, [update each connection](docs/usage.md#replacing-a-token)
+   that used the old token.
+
+**Revocation and rotation.** Flighty does not publicly document a self-service
+way to revoke or rotate this account token. The MCP cannot invalidate it.
+Extracting the current token again may return the same value. Even if the
+value changes, treat the exposed token as potentially valid until Flighty
+confirms otherwise.
 
 ## Using the MCP
 
@@ -325,8 +360,8 @@ Resources: `flighty://flights/{when}`, `flighty://account/{kind}` and
   `update_ticket` preserves other editable ticket values, not server-owned timestamps.
 - **Request pacing:** Repeated account refreshes reuse a complete snapshot for
   60 seconds. Server quotas are undocumented; writes are never retried automatically.
-- **Credentials can change:** Account tokens may be rejected or revoked.
-  An observed JWT without an expiry claim does not guarantee permanent access.
+- **Token lifetime is unknown.** A missing expiry claim does not guarantee
+  permanent access. See [token security](#token-security).
 
 ## 🛠️ Local development
 

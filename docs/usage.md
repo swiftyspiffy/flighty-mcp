@@ -12,8 +12,33 @@ flighty-token extract /path/to/CloudKit-Debug-Log.txt --output /absolute/path/to
 ```
 
 Set `FLIGHTY_TOKEN_FILE` to that file's absolute path instead of `FLIGHTY_TOKEN`.
-The importer stores the credential locally without printing it. MCP configuration
-paths must be absolute; `~` and shell variables may not expand.
+The importer writes an owner-only file without printing the token. Keep it
+outside the repository. MCP configuration paths must be absolute because
+`~` and shell variables may not expand.
+
+## Replacing a token
+
+If your token or diagnostic attachment was exposed, follow the
+[exposure guidance](../README.md#if-your-token-or-attachment-was-exposed)
+first. Changing a local setting does not revoke the old token at Flighty.
+
+When you have a replacement account token, update each connection that
+used the previous one.
+
+- **Local or Docker stdio** — Update `FLIGHTY_TOKEN` in the MCP client's
+  private environment settings. If you use `FLIGHTY_TOKEN_FILE`, replace
+  the contents of that file instead. To import from a new diagnostic
+  attachment, repeat the [extraction command](#token-files) with `--force`
+  only after confirming the output path. Restart the MCP client so it
+  launches the server with the updated credential.
+- **HTTP** — Update the client's `X-Flighty-Token` header or the Flighty
+  bearer token in `Authorization`, then reconnect. If both headers are
+  present, `X-Flighty-Token` takes precedence. Leave any separate proxy
+  credentials unchanged.
+
+A successful read such as `list_flights` confirms the connection works
+with its current credential. It cannot establish whether the old token
+still works.
 
 ## Configuration
 
