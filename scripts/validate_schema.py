@@ -101,6 +101,10 @@ def load_schema(path: Path) -> Schema:
         content = path.read_text(encoding="utf-8")
     except OSError as error:
         raise ValueError(error.strerror) from error
+    return parse_schema(content)
+
+
+def parse_schema(content: str) -> Schema:
     data = json.loads(content, object_pairs_hook=unique_keys)
     if not isinstance(data, dict) or not data:
         raise ValueError("expected a nonempty object of definitions")
