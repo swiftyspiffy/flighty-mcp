@@ -60,6 +60,14 @@ A tunnel alone does not supply that credential. Do not expose an unauthenticated
 owner-token proxy to the public internet. Local setup above avoids this hosting step.
 See [OpenAI's authentication guide](https://developers.openai.com/plugins/build/auth).
 
+## Optional tool groups
+
+To limit discovery to flight and airport tools, add
+`FLIGHTY_TOOL_GROUPS = "flights,airports"` to `[mcp_servers.flighty.env]`.
+For Docker, also add `"-e", "FLIGHTY_TOOL_GROUPS"` before the image name in
+`args`. Include `management` for flight edits. Restart the client and refresh
+tools. See [tool groups](usage.md#tool-groups) for all choices.
+
 ## Adding and editing flights
 
 Adding and editing are enabled by default. For read-only access in the local Docker setup,

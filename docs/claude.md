@@ -72,6 +72,16 @@ If you already have a hosted Flighty MCP server:
 These steps describe a personal connector. Team/workspace setup may need an
 administrator. See [Claude's remote connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
 
+## Optional tool groups
+
+To limit discovery to flight and airport tools in Claude Desktop, add
+`"FLIGHTY_TOOL_GROUPS": "flights,airports"` to `env`. For Docker, also add
+`"-e", "FLIGHTY_TOOL_GROUPS"` before the image name in `args`. For Claude
+Code, pass `--env FLIGHTY_TOOL_GROUPS=flights,airports` before `--transport stdio`
+and `-e FLIGHTY_TOOL_GROUPS` before the Docker image name. Include
+`management` for flight edits. Restart the client and refresh tools.
+See [tool groups](usage.md#tool-groups) for all choices.
+
 ## Adding and editing flights
 
 Adding and editing are enabled by default. For read-only access in the Desktop

@@ -92,6 +92,52 @@ This server is a credential relay, not an OAuth authorization server. Clients th
 require OAuth discovery need a separate authentication gateway. Keep remote
 instances behind HTTPS and an access boundary you control.
 
+## Tool groups
+
+Set `FLIGHTY_TOOL_GROUPS` in the server environment to reduce the number of
+tool descriptions sent to your assistant. Leave it unset or use `all` to
+keep every tool allowed by your permissions. The two local helpers,
+`get_schema` and `get_endpoint_catalog`, are always available.
+
+| Group | Tools included |
+| --- | --- |
+| `flights` | List flights, search schedules, check status and Wi-Fi, look up airlines, airports and metro areas |
+| `management` | Find, add, archive, edit and delete flights, update tickets and notes, look up aircraft and start Live Activities |
+| `airports` | Search airports, check airport status and boards, view maps and radar layers |
+| `friends` | List friends and shared flights, manage alerts, invitations and sharing links |
+| `planning` | Find flights, estimate when to leave, check holidays and manage departure plans |
+| `account` | Read account records, manage profiles, devices and linked accounts, import or export data |
+| `advanced` | Read sync records, wait for updates, inspect static assets, submit sync changes and attribution |
+
+Use these settings for a read-only assistant with nine tools.
+
+```dotenv
+FLIGHTY_TOOL_GROUPS=flights
+FLIGHTY_ALLOW_WRITES=false
+```
+
+For flight edits and airport boards as well, choose the following groups
+with the default write permissions.
+
+```dotenv
+FLIGHTY_TOOL_GROUPS=flights,management,airports
+```
+
+Groups share lookups needed to find IDs. For example, `airports` includes
+`search_airports` even when selected alone. Each tool appears only once.
+Names are case-insensitive and spaces around them are ignored. Unknown or
+empty names and mixing `all` with other groups prevent startup.
+
+Groups control which named tools clients can list and call. MCP resources
+are unchanged. Tools such as `get_account_records` and `apply_changes` span
+several features. Use [write permissions](#writes) to restrict mutations.
+Selecting a group never grants a permission or skips confirmation.
+
+After a change, restart the server and refresh tools. For example, to see
+friends' flights while keeping `flights`, set `FLIGHTY_TOOL_GROUPS=flights,friends`.
+Reading shared flights works with writes disabled. A hosted server's
+selection applies to every caller.
+
 ## Writes
 
 Ordinary writes are enabled by default. Set `FLIGHTY_ALLOW_WRITES=false` to
@@ -102,15 +148,18 @@ previews. The server advertises only tools available with the current settings.
 ### When a tool is missing
 
 Ask the assistant to check `get_endpoint_catalog`. This local lookup works
-without an account token. `write_flags` shows the configured values and
-`disabled_tools` gives the exact settings missing for each hidden tool.
+without an account token. `tool_groups` shows the selection and group
+membership, and `write_flags` shows the configured permissions.
+`disabled_tools` gives settings for each hidden tool, preserving the current
+groups when suggesting an addition.
 `sync_permissions` lists the flags for each advanced action. For a plan
 deletion use `plan_delete_flags`. The server also sends the current settings
 during MCP initialization. A call from a client with an outdated tool list
 returns instructions if the operation has been disabled.
 
 For example, to delete a flight from a read-only installation, either delete it
-in Flighty or enable both settings in the MCP server environment.
+in Flighty or enable both settings in the MCP server environment. If you
+selected specific groups, include `management` for `delete_flight`.
 
 ```dotenv
 FLIGHTY_ALLOW_WRITES=true
@@ -146,8 +195,9 @@ to `false`. If an operation spans categories, all applicable flags are required.
 | `FLIGHTY_ALLOW_ACCOUNT_DELETION` | Delete the account. This independent switch also requires exact account ID confirmation |
 
 See the full [endpoint](endpoints.md) and [sync action](sync-actions.md) tables.
-`apply_changes` and `change_when_to_leave_plan` remain available for ordinary
-edits. The server checks the specific actions before sending a request.
+`apply_changes` (in `advanced`) and `change_when_to_leave_plan` (in `planning`)
+support ordinary edits. The server checks the specific actions before sending
+a request.
 If any action is disallowed, the entire batch is refused. Destructive actions
 require confirmation even after opt-in. `delete_flight` requires the exact
 flight ID and destructive sync batches require `confirm_destructive=true`.

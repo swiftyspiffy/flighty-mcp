@@ -285,8 +285,14 @@ Adding flights, updating seats and notes, archiving flights and changing your
 own alerts for a friend work by default. Set `FLIGHTY_ALLOW_WRITES=false` for
 read-only access. This overrides every other permission.
 
+**Want fewer tools?** Set `FLIGHTY_TOOL_GROUPS=flights` for nine tools covering
+flight history, searches, status, Wi-Fi and local help. Combine groups with
+commas, for example `FLIGHTY_TOOL_GROUPS=flights,management,airports`.
+Leave it unset for the full list allowed by your permissions.
+See [tool groups](docs/usage.md#tool-groups) for all seven choices.
+
 **Missing a tool?** Ask your assistant to check `get_endpoint_catalog` for the
-required settings. For example, deleting a flight requires both
+required settings. For example, `delete_flight` is in `management` and requires both
 `FLIGHTY_ALLOW_WRITES=true` and `FLIGHTY_ALLOW_DESTRUCTIVE_WRITES=true`, plus
 confirmation of the flight ID. You can also delete it in Flighty and leave
 your MCP settings unchanged.
@@ -303,6 +309,7 @@ now need explicit permission. Flighty app telemetry is off by default. An existi
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `FLIGHTY_TOKEN` / `FLIGHTY_TOKEN_FILE` | none | Account credential for stdio; choose one |
+| `FLIGHTY_TOOL_GROUPS` | `all` | Comma-separated [tool groups](docs/usage.md#tool-groups) to expose to MCP clients |
 | `FLIGHTY_ALLOW_WRITES` | `true` | Required for all changes. Set to `false` for read-only access |
 | `FLIGHTY_ALLOW_DESTRUCTIVE_WRITES` | `false` | Delete flights or plans, remove data and perform destructive imports |
 | `FLIGHTY_ALLOW_SOCIAL_WRITES` | `false` | Manage friendships, sharing permissions, invitations and links |
