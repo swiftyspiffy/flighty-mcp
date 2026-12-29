@@ -1,0 +1,10 @@
+{
+  "flighty_version": "4.12.0",
+  "flighty_build": 4875,
+  "counts": {
+    "definitions": 325,
+    "messages": 249,
+    "enums": 76
+  },
+  "documented_corrections": []
+}

@@ -9,6 +9,7 @@ Supported endpoints, request formats and operational limitations.
 - [Flighty 4.12.5 additions](#flighty-4125-additions)
 - [`schema.json`](../src/flighty_mcp/data/schema.json) contains 382 definitions
   (373 API, six statistics-distribution and three CMS definitions).
+- [Browse, validate and compare schemas by Flighty iOS version and build](../schemas/flighty/README.md)
 
 ## Transport
 
