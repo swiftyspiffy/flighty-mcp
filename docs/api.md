@@ -120,10 +120,11 @@ are **not** assumed to accept JSON.
 - `null` follows protobuf JSON parsing, not a documented server patch contract.
 - Unknown request fields are rejected. Do not guess a missing field spelling.
 
-Generic endpoint tools accept `payload`, `path` and (only where documented)
-`query`. Account linking and calendar import also require
-`confirm_destructive=true`, since they can merge identities or delete imported
-flights. For example, synthetic values:
+`get_endpoint_catalog` lists required flags and current [permissions](usage.md#writes)
+without contacting Flighty. Generic endpoint tools accept `payload`, `path` and
+(only where documented) `query`. Account linking, calendar import and bulk
+import require account and destructive permissions plus
+`confirm_destructive=true`. Examples with synthetic values follow.
 
 ```json
 {
@@ -178,12 +179,14 @@ Every change has a timestamp and one action:
 
 `apply_changes` accepts the **array** above, generates omitted timestamps, validates
 the entire batch, and only then submits one protobuf request. Maximum 100 actions.
-The delete/remove/revoke/bulk actions require `confirm_destructive=true`.
+Each [sync action](sync-actions.md) has an explicit permission classification.
+A disabled or unclassified action blocks the entire batch. Destructive actions
+require `FLIGHTY_ALLOW_DESTRUCTIVE_WRITES=true` and `confirm_destructive=true`.
 An explicit `ownerUserId` must match the current account. The tool never performs
 automatic retries. A failed or interrupted response does not prove no mutation
 occurred: inspect current state before retrying a write.
 
-`delete_flight` requires the exact flight UUID as confirmation; `manual=true`
+`delete_flight` requires destructive writes and the exact flight UUID as confirmation. `manual=true`
 selects the manual-flight action. For own-account deletes, `ownerUserId` is
 omitted and the bearer-authenticated account supplies the implicit owner. A
 successful acknowledgment still requires readback to verify removal.
@@ -247,7 +250,7 @@ before constructing them. Example inputs for manual planning:
 ```
 
 `change_when_to_leave_plan` sends `DISABLE`, `DELETE`, or `REQUEST_REFRESH` for a
-known plan ID. `DELETE` requires `confirm_destructive=true`, including when sent
+known plan ID. `DELETE` requires destructive writes and `confirm_destructive=true`, including when sent
 through generic `apply_changes`. Numeric enum value 3 receives the same check.
 The compiled diagnostic commands `SIMULATE_TRAFFIC` and `RESET_TRAFFIC_ALERT`
 are also represented; their production availability is unverified. Simulation
@@ -255,7 +258,7 @@ seconds must be nonnegative and may only accompany `SIMULATE_TRAFFIC`.
 
 The new sync action tags are `profileRemoveAvatarAction=45`,
 `whenToLeavePlanChangeAction=46`, and `passportSharedAction=47`.
-`remove_profile_avatar` requires destructive confirmation.
+`remove_profile_avatar` requires account and destructive permissions and confirmation.
 `record_passport_shared(year, occurred_at)` records an explicitly requested event;
 it does not create or send an image, and is never called automatically.
 All writes return the existing compact acknowledgment and require readback.
@@ -288,8 +291,8 @@ Flighty 4.12.4 (4909) adds two protocol changes:
 
 The connectivity report is app telemetry. `get_schema` describes it, and
 `apply_changes` submits it only when a call includes it; there is no dedicated tool.
-`FLIGHTY_ALLOW_TELEMETRY=false` refuses it along with the server's other telemetry
-operations (see [Telemetry](usage.md#telemetry)).
+This and other [telemetry operations](usage.md#telemetry) require explicit
+opt-in with `FLIGHTY_ALLOW_TELEMETRY=true`.
 
 The 4.12.0-to-4.12.4 comparison found no removed, renumbered or retyped field in any
 existing definition, no new or removed HTTP route, and no change to the
@@ -432,8 +435,7 @@ is mocked in the automated suite; it has not been used to validate mutations.
   Returned authentication fields are redacted and do not replace the server's
   current credential. Use the app's own CloudKit export for an existing account.
 - Telemetry is not submitted automatically, and devices are not registered automatically.
-  Set `FLIGHTY_ALLOW_TELEMETRY=false` to refuse telemetry submissions entirely
-  (see [Telemetry](usage.md#telemetry)).
+  [Telemetry submissions](usage.md#telemetry) are disabled by default.
 - Core flight-management mutations have passed supervised live tests. Social
   features, account deletion and additional account/integration operations have
   not been live-tested; see [validation status](testing.md#live-validation-status).

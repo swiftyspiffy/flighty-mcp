@@ -14,6 +14,11 @@ deletion-marker handling, caches, current-state ticket merges, file permissions,
 credential import, MCP discovery/resources and HTTP credential propagation. Mocked
 mutation success proves local behavior, not Flighty's current backend semantics.
 
+Permission tests check all 50 sync action classifications, independent opt-ins,
+read-only precedence, mixed batches and both symbolic and numeric plan deletion.
+The stdio handshake verifies filtered tool discovery and the guidance returned
+for a cached tool call without credentials.
+
 ### Flighty 4.12.7 coverage
 
 Independent wire fixtures check the third connectivity state, both specific

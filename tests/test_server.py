@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from types import SimpleNamespace
 
 import httpx
@@ -37,8 +38,8 @@ def test_http_auth_precedence_and_no_environment_fallback() -> None:
     assert resolve_token(None) == TOKEN
 
 
-async def test_discovery_exposes_all_routes_without_network(client: FlightyClient) -> None:
-    server = create_server(client)
+async def test_discovery_exposes_all_routes_with_all_permissions(writer: FlightyClient) -> None:
+    server = create_server(FlightyClient(replace(writer.settings, allow_account_deletion=True)))
     tools = await server.list_tools()
     names = {tool.name for tool in tools}
     assert set(ENDPOINTS) <= names

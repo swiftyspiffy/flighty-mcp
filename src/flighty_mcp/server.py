@@ -13,12 +13,12 @@ from typing import Any, Literal
 from urllib.parse import urlsplit
 
 from mcp.server.mcpserver import Context, MCPServer
-from mcp_types import ToolAnnotations
+from mcp_types import CallToolResult, InputRequiredResult, Tool, ToolAnnotations
 
 from . import __version__, proto
 from .client import FlightyClient, token_subject, utc_now, uuid_text, validate_token
 from .config import WEBSOCKET_URL, secret_env
-from .endpoints import ENDPOINTS, catalog
+from .endpoints import ENDPOINTS, SYNC_PERMISSIONS, catalog
 from .errors import FlightyError
 from .service import FlightyService, cache_info
 
@@ -58,27 +58,87 @@ DESTRUCTIVE = ToolAnnotations(
 )
 
 
+# Map convenience tools to the same policy as their underlying sync action.
+# Mixed tools check the selected actions again in the client before any request.
+TOOL_PERMISSIONS = {
+    **{
+        name: endpoint.required_flags
+        for name, endpoint in ENDPOINTS.items()
+        if not endpoint.read_only
+    },
+    "change_friend_setting": SYNC_PERMISSIONS["connectedFriendLiveActivitySettingChangeAction"],
+    "save_when_to_leave_plan": SYNC_PERMISSIONS["whenToLeavePlanChangeAction"],
+    "change_when_to_leave_plan": SYNC_PERMISSIONS["whenToLeavePlanChangeAction"],
+    "remove_profile_avatar": SYNC_PERMISSIONS["profileRemoveAvatarAction"],
+    "record_passport_shared": SYNC_PERMISSIONS["passportSharedAction"],
+    "delete_flight": SYNC_PERMISSIONS["flightDeleteAction"],
+    "set_flight_archived": SYNC_PERMISSIONS["flightArchiveAction"],
+    "set_flight_mine": SYNC_PERMISSIONS["flightSetMineAction"],
+    "update_ticket": SYNC_PERMISSIONS["ticketInfoAction"],
+    "set_flight_note": SYNC_PERMISSIONS["userFlightNoteUploadChangeAction"],
+    "upsert_manual_flight": SYNC_PERMISSIONS["manualFlightChangeAction"],
+}
+
+
+class FlightyServer(MCPServer):
+    """Filter discovery while retaining actionable errors for cached tool calls."""
+
+    def __init__(self, api: FlightyClient) -> None:
+        self.api = api
+        self.disabled_tools = {
+            name: [f"{flag}=true" for flag in missing]
+            for name, required in TOOL_PERMISSIONS.items()
+            if (missing := api.settings.missing_flags(required))
+        }
+        flags = ", ".join(
+            f"{key}={str(value).lower()}" for key, value in api.settings.write_flags().items()
+        )
+        super().__init__(
+            "flighty",
+            version=__version__,
+            debug=False,
+            log_level="WARNING",
+            instructions=(
+                "Unofficial Flighty integration. Read tools use the app's bodyless sync download path. "
+                "Use list_flights, search_airports and search_airlines to discover real IDs. "
+                "Flights shared by the user's Flighty Friends (friends and family) are in list_friends and list_friend_flights; they are read-only. "
+                "Use get_schema before constructing advanced protobuf payloads; JSON is encoded to binary protobuf. "
+                f"Current server settings: {flags}. Every change requires FLIGHTY_ALLOW_WRITES=true "
+                "and explicit user intent. Deleting a flight or plan also requires "
+                "FLIGHTY_ALLOW_DESTRUCTIVE_WRITES=true. Disabled tools are hidden. "
+                "For a missing or denied action, check get_endpoint_catalog for the exact settings. "
+                "Explain the scope of the missing flags, how to set them in the server environment "
+                "and how to restart the MCP server and refresh tools. Offer to keep permissions "
+                "unchanged by using the Flighty app. Hosted settings affect all callers. Refer users "
+                "to the server owner. Never change permissions without explicit user approval. "
+                "Never use apply_changes to work around a restriction. "
+                "Core flight edits have been live-tested; additional account and integration operations have only mock coverage. "
+                "Do not delete, import, link accounts, register devices, submit telemetry or submit bulk changes without a specific request. "
+                "Never ask for bearer tokens in tool arguments; credentials arrive through env or request headers. "
+                "Omitted optional mutation fields may clear existing values; use update_ticket to preserve known fields. "
+                "Rate limits are undocumented. Use the account cache and avoid polling unnecessarily."
+            ),
+        )
+
+    async def list_tools(self) -> list[Tool]:
+        return [tool for tool in await super().list_tools() if tool.name not in self.disabled_tools]
+
+    async def call_tool(
+        self, name: str, arguments: dict[str, Any], context: Context | None = None
+    ) -> CallToolResult | InputRequiredResult:
+        # Mixed tools need the requested actions to identify every missing flag.
+        if name in self.disabled_tools and name not in {
+            "apply_changes",
+            "change_when_to_leave_plan",
+        }:
+            self.api.require_writes(TOOL_PERMISSIONS[name])
+        return await super().call_tool(name, arguments, context)
+
+
 def create_server(client: FlightyClient | None = None) -> MCPServer:
     api = client or FlightyClient()
     service = FlightyService(api)
-    mcp = MCPServer(
-        "flighty",
-        version=__version__,
-        debug=False,
-        log_level="WARNING",
-        instructions=(
-            "Unofficial Flighty integration. Read tools use the app's bodyless sync download path. "
-            "Use list_flights, search_airports and search_airlines to discover real IDs. "
-            "Flights shared by the user's Flighty Friends (friends and family) are in list_friends and list_friend_flights; they are read-only. "
-            "Use get_schema before constructing advanced protobuf payloads; JSON is encoded to binary protobuf. "
-            "Writes are enabled by default and require explicit user intent. Account deletion is disabled by default. "
-            "Core flight edits have been live-tested; additional account and integration operations have only mock coverage. "
-            "Do not delete, import, link accounts, register devices, submit telemetry or submit bulk changes without a specific request. "
-            "Never ask for bearer tokens in tool arguments; credentials arrive through env or request headers. "
-            "Omitted optional mutation fields may clear existing values; use update_ticket to preserve known fields. "
-            "Rate limits are undocumented. Use the account cache and avoid polling unnecessarily."
-        ),
-    )
+    mcp = FlightyServer(api)
 
     @mcp.tool(annotations=LOCAL)
     def get_schema(name: str = "") -> dict[str, Any]:
@@ -96,10 +156,17 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
     def get_endpoint_catalog() -> dict[str, Any]:
         """List every supported HTTP operation, request/response schema and read/write classification.
 
-        Includes the app-only TripIt browser flow and websocket protocol metadata.
-        Core flight edits have been live-tested; see docs/testing.md for coverage.
+        If a tool is missing, disabled_tools lists exactly which settings to enable.
+        Check write_flags, sync_permissions and plan_delete_flags for advanced edits.
+        Ask for explicit approval before changing permissions. Restart the server and
+        refresh tools after a change. Hosted settings belong to the server owner.
+        This lookup is local and requires no account token.
         """
-        return catalog()
+        return {
+            "write_flags": api.settings.write_flags(),
+            "disabled_tools": mcp.disabled_tools,
+            **catalog(),
+        }
 
     @mcp.tool(annotations=READ)
     async def list_flights(
@@ -213,13 +280,18 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
         get_account_records exposes individual record categories after the download.
         """
         snapshot = await api.snapshot(resolve_token(ctx), refresh=refresh)
+        settings = api.settings
+        writes = settings.allow_writes
         return {
             "account_id": snapshot.account_id,
             "counts": {kind: len(items) for kind, items in snapshot.records.items()},
             "cache": cache_info(snapshot),
-            "writes_enabled": api.settings.allow_writes,
-            "account_deletion_enabled": api.settings.allow_account_deletion,
-            "telemetry_enabled": api.settings.allow_telemetry,
+            "writes_enabled": writes,
+            "destructive_writes_enabled": writes and settings.allow_destructive_writes,
+            "social_writes_enabled": writes and settings.allow_social_writes,
+            "account_writes_enabled": writes and settings.allow_account_writes,
+            "account_deletion_enabled": writes and settings.allow_account_deletion,
+            "telemetry_enabled": writes and settings.allow_telemetry,
         }
 
     @mcp.tool(annotations=READ)
@@ -398,11 +470,12 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
 
         Each object has exactly one action, plus an optional RFC3339 timestamp (generated
         if omitted). Inspect get_schema('SyncChangeRequestProto') and the action's schema
-        first. Requires writes enabled. Delete/remove/revoke/bulk actions additionally
-        require confirm_destructive=true, including a nested plan DELETE operation.
+        first. Check get_endpoint_catalog for sync_permissions. Any denied action
+        blocks the entire batch. Destructive actions including plan DELETE require
+        FLIGHTY_ALLOW_DESTRUCTIVE_WRITES=true and confirm_destructive=true.
         For friend push resets and Live Activity changes, prefer change_friend_setting.
         App telemetry actions (in-flight connectivity and MetricKit reports) are refused
-        when FLIGHTY_ALLOW_TELEMETRY=false; never send them without a specific request.
+        unless FLIGHTY_ALLOW_TELEMETRY=true. Never send them without a specific request.
         No automatic retries or implicit empty changes.
         Omitted fields may clear values; provide a complete action when semantics are unclear.
         """
@@ -496,8 +569,9 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
         """Send a departure-plan command through account sync. Requires writes enabled.
 
         Discover the planId with list_when_to_leave_plans. DELETE additionally
-        requires confirm_destructive=true. DISABLE stops the plan; REQUEST_REFRESH
-        asks the server to refresh it. SIMULATE_TRAFFIC/RESET_TRAFFIC_ALERT are
+        requires FLIGHTY_ALLOW_DESTRUCTIVE_WRITES=true and confirm_destructive=true.
+        DISABLE stops the plan. REQUEST_REFRESH asks the server to refresh it.
+        SIMULATE_TRAFFIC/RESET_TRAFFIC_ALERT are
         compiled diagnostic commands with unverified production availability.
         Never use them for ordinary refreshes. Acknowledgments need readback.
         """
@@ -518,7 +592,7 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
     ) -> dict[str, Any]:
         """Remove this account's profile photo. Requires writes and confirm_destructive=true.
 
-        Uses the dedicated 4.12 sync action. Does not upload a blank image.
+        Requires FLIGHTY_ALLOW_ACCOUNT_WRITES=true and FLIGHTY_ALLOW_DESTRUCTIVE_WRITES=true.
         """
         return await api.apply_changes(
             resolve_token(ctx),
@@ -532,9 +606,9 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
     ) -> dict[str, Any]:
         """Record an explicitly requested Passport share event for a year, using account sync.
 
-        Requires writes enabled. occurred_at is RFC3339; defaults to now. This
-        does not render an image or send it anywhere. Never submit automatically
-        when reading statistics or preparing an image.
+        Requires writes and FLIGHTY_ALLOW_ACCOUNT_WRITES=true. occurred_at is an RFC3339
+        timestamp and defaults to now. This does not render or send an image. Never
+        submit automatically when reading statistics or preparing an image.
         """
         return await api.apply_changes(
             resolve_token(ctx),
@@ -554,8 +628,9 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
     ) -> dict[str, Any]:
         """Remove a flight from this account. Requires writes enabled and confirmation equal to flight_id.
 
-        This is not archive. manual=true selects deleteManualFlightAction. Uses the
-        authenticated account as implicit owner, omitting ownerUserId for own flights.
+        Requires FLIGHTY_ALLOW_DESTRUCTIVE_WRITES=true. manual=true selects
+        deleteManualFlightAction. Uses the authenticated account as implicit
+        owner, omitting ownerUserId for own flights.
         """
         if confirmation != flight_id:
             raise FlightyError("confirmation must exactly equal flight_id.")
@@ -652,10 +727,9 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
         plus confirmation_user_id exactly matching the authenticated token's subject.
         Never use for cleanup or testing. Live behavior has deliberately not been tested.
         """
-        token = resolve_token(ctx)
-        if confirmation_user_id != token_subject(token):
-            raise FlightyError("Account deletion confirmation does not match this account.")
-        return await api.request("delete_account", token)
+        return await api.request(
+            "delete_account", resolve_token(ctx), confirmation_user_id=confirmation_user_id
+        )
 
     def register_endpoint_tool(operation: str) -> None:
         endpoint = ENDPOINTS[operation]
@@ -665,13 +739,11 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
             + (
                 "Read-only lookup. "
                 if endpoint.read_only
-                else "Mutating; requires FLIGHTY_ALLOW_WRITES=true. Not live-validated. "
+                else "Mutating. Requires "
+                + ", ".join(f"{flag}=true" for flag in endpoint.required_flags)
+                + ". "
             )
-            + (
-                "Telemetry; refused when FLIGHTY_ALLOW_TELEMETRY=false. "
-                if endpoint.telemetry
-                else ""
-            )
+            + ("Requires confirm_destructive=true. " if endpoint.destructive else "")
             + (f"payload must match get_schema('{endpoint.request}'). " if endpoint.request else "")
             + (
                 "payload is the JSON object documented in docs/api.md. "
@@ -689,10 +761,6 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
             confirm_destructive: bool = False,
             ctx: Context | None = None,
         ) -> dict[str, Any]:
-            if endpoint.destructive and not confirm_destructive:
-                raise FlightyError(
-                    "This operation requires confirm_destructive=true in addition to writes enabled."
-                )
             if query and operation not in {"import_calendar", "subscribe_shared_flights"}:
                 raise FlightyError("This tool does not accept query parameters.")
             if query:
@@ -746,7 +814,12 @@ def create_server(client: FlightyClient | None = None) -> MCPServer:
                             "Only HTTPS live.flighty.app sharing URLs without query/fragment are accepted."
                         )
             return await api.request(
-                operation, resolve_token(ctx), payload=payload, path=path, params=query
+                operation,
+                resolve_token(ctx),
+                payload=payload,
+                path=path,
+                params=query,
+                confirm_destructive=confirm_destructive,
             )
 
         mcp.add_tool(

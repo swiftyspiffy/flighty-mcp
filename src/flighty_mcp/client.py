@@ -22,8 +22,16 @@ import httpx
 
 from . import proto
 from .capabilities import capability_header, client_capabilities
-from .config import API_BASE, MIN_SYNC_INTERVAL, SCHEMA_VERSION, Settings
-from .endpoints import ENDPOINTS, TELEMETRY_ACTIONS
+from .config import (
+    API_BASE,
+    DESTRUCTIVE,
+    MIN_SYNC_INTERVAL,
+    SCHEMA_VERSION,
+    TELEMETRY,
+    WRITES,
+    Settings,
+)
+from .endpoints import DELETE, ENDPOINTS, SYNC_PERMISSIONS, WRITE
 from .errors import FlightyError, TelemetryDisabled, WritesDisabled
 
 # Flighty 4.12.7 stamps every POST /v1/sync/full (bodyless download or change batch).
@@ -165,17 +173,23 @@ class FlightyClient:
     def invalidate(self, token: str) -> None:
         self._cache.pop(hashlib.sha256(token.encode()).hexdigest(), None)
 
-    def require_writes(self) -> None:
-        if not self.settings.allow_writes:
-            raise WritesDisabled(
-                "Writes are disabled. Set FLIGHTY_ALLOW_WRITES=true to enable mutations."
-            )
-
-    def require_telemetry(self, name: str) -> None:
-        if not self.settings.allow_telemetry:
-            raise TelemetryDisabled(
-                f"Telemetry is disabled (FLIGHTY_ALLOW_TELEMETRY=false); {name} was not sent."
-            )
+    def require_writes(self, required: tuple[str, ...] = WRITE, *, operation: str = "") -> None:
+        missing = self.settings.missing_flags(required)
+        if not missing:
+            return
+        settings = ", ".join(f"{name}=true" for name in missing)
+        guidance = (
+            f"With explicit user approval, set {settings} in the server environment, "
+            "restart the MCP server and refresh tools. For hosted servers, ask the server owner."
+        )
+        guidance = (
+            f"No request was sent for {operation}. " if operation else "Nothing was sent. "
+        ) + guidance
+        if WRITES in missing:
+            raise WritesDisabled("Writes are disabled. " + guidance)
+        if TELEMETRY in missing:
+            raise TelemetryDisabled("Telemetry is disabled. " + guidance)
+        raise WritesDisabled("This operation is disabled. " + guidance)
 
     def _headers(self, token: str, *, include_connectivity: bool = False) -> dict[str, str]:
         headers = {
@@ -205,18 +219,28 @@ class FlightyClient:
         payload: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
         include_connectivity: bool = False,
+        confirm_destructive: bool = False,
+        confirmation_user_id: str | None = None,
     ) -> dict[str, Any]:
         if operation not in ENDPOINTS:
             raise FlightyError("Unknown Flighty operation.")
         if include_connectivity and operation not in {"get_flight", "search_flights"}:
             raise FlightyError("include_connectivity requires get_flight or search_flights.")
         endpoint = ENDPOINTS[operation]
-        if not endpoint.read_only:
-            self.require_writes()
-        if endpoint.telemetry:
-            self.require_telemetry(operation)
-        if operation == "delete_account" and not self.settings.allow_account_deletion:
-            raise WritesDisabled("Account deletion is disabled separately from ordinary writes.")
+        if operation == "apply_changes" and payload is not None:
+            # Validate even direct request() calls before serializing the sync envelope.
+            if set(payload) != {"changes"} or not isinstance(payload["changes"], list):
+                raise FlightyError("Supply a single changes array for apply_changes.")
+            payload = {
+                "changes": self._prepare_changes(token, payload["changes"], confirm_destructive)
+            }
+        elif not endpoint.read_only:
+            self.require_writes(endpoint.required_flags, operation=operation)
+            if operation == "delete_account":
+                if confirmation_user_id != token_subject(token):
+                    raise FlightyError("Account deletion confirmation does not match this account.")
+            elif endpoint.destructive and not confirm_destructive:
+                raise FlightyError("This operation requires confirm_destructive=true.")
         if endpoint.read_only and endpoint.request is None and payload is not None:
             raise FlightyError("This download operation must not contain a request body.")
         parts = path or {}
@@ -446,29 +470,24 @@ class FlightyClient:
             "Flighty pagination exceeded max-pages; incomplete download was not cached."
         )
 
-    async def apply_changes(
-        self, token: str, changes: list[dict[str, Any]], *, confirm_destructive: bool = False
-    ) -> dict[str, Any]:
-        self.require_writes()
+    def _prepare_changes(
+        self, token: str, changes: list[dict[str, Any]], confirm_destructive: bool
+    ) -> list[dict[str, Any]]:
         if not changes or len(changes) > 100:
             raise FlightyError("Supply between 1 and 100 sync changes.")
         owner = token_subject(token)
-        allowed = {
-            f["json_name"]
-            for f in proto.SCHEMA["SyncChangeRequestProto"]["fields"]
-            if f.get("oneof") == "change"
-        }
+        required: set[str] = set()
         prepared = copy.deepcopy(changes)
         for change in prepared:
+            if not isinstance(change, dict):
+                raise FlightyError("Each sync change must be a JSON object.")
             actions = [key for key in change if key != "timestamp"]
-            if len(actions) != 1 or actions[0] not in allowed:
+            if len(actions) != 1 or actions[0] not in SYNC_PERMISSIONS:
                 raise FlightyError(
                     "Every sync change needs exactly one supported action; use get_schema."
                 )
             action = actions[0]
-            if action in TELEMETRY_ACTIONS:
-                # Checked for the whole batch before any request is sent.
-                self.require_telemetry(action)
+            required.update(SYNC_PERMISSIONS[action])
             body = change[action]
             if not isinstance(body, dict):
                 raise FlightyError("Each action payload must be a JSON object.")
@@ -488,9 +507,8 @@ class FlightyClient:
                     raise FlightyError(
                         "Changing Live Activities requires an explicit enabled boolean."
                     )
-            plan_operation = ""
-            if action == "whenToLeavePlanChangeAction":
-                plan_operation = validate_plan_change(body)
+            if action == "whenToLeavePlanChangeAction" and validate_plan_change(body) == "DELETE":
+                required.update(DELETE)
             if action == "deviceChangeAction":
                 body.setdefault("capabilities", client_capabilities())
             if action == "passportSharedAction":
@@ -500,17 +518,25 @@ class FlightyClient:
             for key in ("flightId", "ownerUserId", "otherUserId", "airportId", "connectionId"):
                 if body.get(key):
                     uuid_text(body[key])
-            destructive = (
-                any(word in action.casefold() for word in ("delete", "remove", "revoke", "bulk"))
-                or plan_operation == "DELETE"
-            )
-            if destructive and not confirm_destructive:
-                raise FlightyError("Destructive sync actions require confirm_destructive=true.")
             change.setdefault("timestamp", utc_now())
             timestamp(change["timestamp"])
-        # Validate the entire batch before one request. Never retry non-idempotent writes.
-        proto.encode("SyncRequestProto", {"changes": prepared})
-        result = await self.request("apply_changes", token, payload={"changes": prepared})
+        # A denied action rejects the whole batch, including earlier ordinary edits.
+        self.require_writes(
+            tuple(sorted(required)), operation=action if len(prepared) == 1 else "the change batch"
+        )
+        if DESTRUCTIVE in required and not confirm_destructive:
+            raise FlightyError("Destructive sync actions require confirm_destructive=true.")
+        return prepared
+
+    async def apply_changes(
+        self, token: str, changes: list[dict[str, Any]], *, confirm_destructive: bool = False
+    ) -> dict[str, Any]:
+        result = await self.request(
+            "apply_changes",
+            token,
+            payload={"changes": changes},
+            confirm_destructive=confirm_destructive,
+        )
         # A write can return an entire account sync page. Forwarding it can exceed
         # MCP transport limits after the write succeeds, leaving its outcome unclear.
         # Counts describe returned records, not which changes were applied. Callers
@@ -520,7 +546,7 @@ class FlightyClient:
             for kind in record:
                 counts[kind] += 1
         return {
-            "submitted_changes": len(prepared),
+            "submitted_changes": len(changes),
             "data": {
                 "returned_record_counts": dict(counts),
                 "more_data": result["data"].get("pagination", {}).get("moreData", False),

@@ -63,7 +63,17 @@ def client() -> FlightyClient:
 
 @pytest.fixture
 def writer() -> FlightyClient:
-    return FlightyClient(Settings(build_token="synthetic-build-credential", allow_writes=True))
+    """Opt into all write categories except account deletion for wire tests."""
+    return FlightyClient(
+        Settings(
+            build_token="synthetic-build-credential",
+            allow_writes=True,
+            allow_destructive_writes=True,
+            allow_social_writes=True,
+            allow_account_writes=True,
+            allow_telemetry=True,
+        )
+    )
 
 
 def flight_record(owner: str = OWNER, flight_id: str = FLIGHT, **overrides: Any) -> dict[str, Any]:
