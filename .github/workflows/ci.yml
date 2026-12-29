@@ -9,7 +9,8 @@ permissions:
   contents: read
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, projects-server, build]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -26,7 +27,8 @@ jobs:
           name: python-distributions
           path: dist/*
   test:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, projects-server, build]
     strategy:
       fail-fast: false
       matrix:
@@ -40,16 +42,20 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest --cov=flighty_mcp --cov-report=term-missing
   container:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, projects-server, build]
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t flighty-mcp:test .
-      - run: docker run --name flighty-mcp-ci flighty-mcp:test --help
+      - run: docker run --rm flighty-mcp:test --help
   publish:
     name: Publish Docker image
     needs: [checks, test, container]
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
-    runs-on: ubuntu-latest
+    if: >-
+      github.event_name != 'pull_request' &&
+      !contains(github.event.head_commit.message, '[skip cd]') &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: [self-hosted, linux, x64, projects-server, build]
     permissions:
       contents: read
       packages: write
