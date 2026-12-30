@@ -17,15 +17,30 @@ jobs:
         with:
           version: '0.13.1'
           python-version: '3.13'
+      - name: Match the release tag to the Python package version
+        if: github.ref_type == 'tag' && github.ref_name != 'v-pypi-0.3.0'
+        shell: bash
+        run: |
+          version="$(uv version --short)"
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Expected tag v$version for this package."
+            exit 1
+          fi
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy
-      - run: uv build
-      - uses: actions/upload-artifact@v4
+      - name: Build Python distributions
+        if: github.ref != 'refs/tags/v-pypi-0.3.0'
+        run: uv build --out-dir "$RUNNER_TEMP/python-distributions"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref != 'refs/tags/v-pypi-0.3.0'
         with:
           name: python-distributions
-          path: dist/*
+          path: |
+            ${{ runner.temp }}/python-distributions/*.whl
+            ${{ runner.temp }}/python-distributions/*.tar.gz
+          if-no-files-found: error
   test:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, linux, x64, projects-server, build]
@@ -53,6 +68,7 @@ jobs:
     needs: [checks, test, container]
     if: >-
       github.event_name != 'pull_request' &&
+      github.ref != 'refs/tags/v-pypi-0.3.0' &&
       !contains(github.event.head_commit.message, '[skip cd]') &&
       (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: [self-hosted, linux, x64, projects-server, build]
@@ -92,3 +108,46 @@ jobs:
           annotations: ${{ steps.meta.outputs.annotations }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+  publish-pypi:
+    name: Publish Python distributions to PyPI
+    needs: [checks, test, container]
+    if: >-
+      github.repository == 'swiftyspiffy/flighty-mcp' &&
+      github.event_name == 'push' && !github.event.deleted &&
+      startsWith(github.ref, 'refs/tags/v') &&
+      !contains(github.event.head_commit.message, '[skip cd]')
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/flighty-mcp/
+    permissions:
+      actions: read
+      id-token: write
+    concurrency:
+      group: pypi-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      # v0.3.0 predates this job. Only its original CI run has the release files.
+      - name: Download the release distributions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-distributions
+          path: incoming
+          github-token: ${{ github.token }}
+          run-id: ${{ github.ref_name == 'v-pypi-0.3.0' && '51627948750' || github.run_id }}
+      - name: Select the wheel and source archive for this version
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if [[ "$GITHUB_REF_NAME" == 'v-pypi-0.3.0' ]]; then
+            version=0.3.0
+            sha256sum --check --strict <<'SHA256'
+          c58687a52f4267adfddd945ea3c097b55311cd4dc5a97c57e4dd9b1a8494053b  incoming/flighty_mcp-0.3.0-py3-none-any.whl
+          30d2de7a019fa3f5ca39d7b858e0b62b32d3d7883e2898e134e51eaa474b5934  incoming/flighty_mcp-0.3.0.tar.gz
+          SHA256
+          fi
+          mkdir dist
+          cp "incoming/flighty_mcp-${version}-py3-none-any.whl" \
+             "incoming/flighty_mcp-${version}.tar.gz" dist/
+      - name: Publish with PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

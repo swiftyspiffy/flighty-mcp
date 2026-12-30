@@ -30,7 +30,7 @@ placeholders and publish that file as the release body. See
 | --- | --- |
 | {Feature} | “{Copyable prompt}” |
 
-To pin this release in Docker, use `ghcr.io/swiftyspiffy/flighty-mcp:{MCP version}`.
+To pin this release in Docker, use `ghcr.io/swiftyspiffy/flighty-mcp:{MCP version}`. For Python, run `uv tool install "flighty-mcp=={MCP version}"`.
 ```
 
 Keep each paragraph and bullet on one source line. GitHub Releases renders
@@ -54,9 +54,45 @@ wraps. Check the published page for unintended breaks.
    Run `uv lock`, review the diff and run the project checks listed in the README.
 2. Push the tested commit to `main`. After CI passes, tag that same commit
    with `v<MCP version>` and push the tag.
-3. Verify the tag build publishes the versioned image for both platforms.
-   Publish the GitHub release from that tag using the reviewed title and
-   notes. Check the published release, version and image.
+3. Verify the versioned image for both platforms and the matching wheel
+   and source distribution on [PyPI](https://pypi.org/project/flighty-mcp/).
+   Publish the GitHub release from that tag using the reviewed title and notes.
+
+## PyPI releases
+
+On a version tag push, `.github/workflows/ci.yml` checks that the tag matches
+`v` followed by the version in `pyproject.toml`. The existing checks job
+builds the wheel and source distribution. Once the checks, Python test
+matrix and container job pass, a separate GitHub-hosted job downloads the
+`python-distributions` artifact and publishes only the two matching files.
+Pull requests, pushes to `main` and manual runs never publish to PyPI.
+The `[skip cd]` commit marker skips both publishers.
+
+The [PyPI Trusted Publisher](https://docs.pypi.org/trusted-publishers/using-a-publisher/)
+must match `swiftyspiffy/flighty-mcp`, workflow `ci.yml` and environment
+`pypi`. Restrict the environment to tags matching `v*`. Only the PyPI job
+has `id-token: write`. It needs no stored PyPI token or repository checkout.
+
+### First PyPI upload of 0.3.0
+
+The [original release](https://github.com/swiftyspiffy/flighty-mcp/releases/tag/v0.3.0)
+predates the PyPI job. Keep the existing `v0.3.0` tag in place. Later commits
+on `main` changed the server without changing its package version.
+
+After the publishing workflow is merged, push the one-time tag
+`v-pypi-0.3.0` at the reviewed merge commit. Choose a commit without
+`[skip ci]` or `[skip cd]`. This triggers a **public upload**
+using the original [v0.3.0 CI run](https://github.com/swiftyspiffy/flighty-mcp/actions/runs/51627948750)
+for commit `9a013a393d3555d21d388ccb7a62bbae9e5d254e`. The workflow verifies
+both files against recorded SHA-256 hashes. The tag skips rebuilding the
+Python distributions and publishing a Docker image. It does not create
+another GitHub release.
+
+GitHub currently lists March 24, 2027 as the artifact expiration date.
+If either file is unavailable or its hash differs, stop and investigate.
+Never substitute a build from `main` for the original release.
+After publication, verify both file hashes on PyPI and use ordinary
+`v<MCP version>` tags for subsequent releases.
 
 ## Container releases
 
@@ -74,7 +110,7 @@ Published platforms: `linux/amd64` and `linux/arm64`.
 
 The container workflow does not create Git tags or GitHub releases.
 
-## First publication
+### First container publication
 
 GitHub creates new container packages as private. Publishing a repository does not
 automatically make its container package public. Before advertising the image for
