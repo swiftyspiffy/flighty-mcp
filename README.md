@@ -31,6 +31,24 @@ v0.4.0 or later, ordinary edits are enabled by default. Deletion, sharing,
 account changes and telemetry require opt-in.**
 [Version 0.3.0 has different defaults](#local-without-docker).
 
+## See it in action
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/next-flight.png">
+  <img src="docs/images/next-flight.gif" width="760" alt="A fictional Seattle to Boston flight leaves at 8:15 AM Pacific. Flighty predicts Starlink but has no confirmation for the assigned aircraft.">
+</picture>
+
+<details>
+<summary>What happens if I ask to delete a flight in read-only mode?</summary>
+
+<img src="docs/images/read-only.png" width="760" alt="The assistant checks the local permissions, leaves the flight unchanged and suggests removing it in Flighty.">
+
+[How deletion permissions work](docs/examples.md#ask-to-delete-a-flight-in-read-only-mode)
+
+</details>
+
+[Read the walkthrough and try more prompts](docs/examples.md) · [How it connects](#how-it-connects)
+
 ## ✅ Requirements
 
 - **Windows, Mac, or Linux machine with Docker** for the recommended setup, or with
@@ -267,9 +285,25 @@ In your client, use:
 | Header name | `X-Flighty-Token` |
 | Header value | Your Flighty token |
 
-Keep the token in your client’s header settings. HTTP requests each need a token;
-setting a token on the container does not replace this step. For a server on
-another computer, see [remote connections](docs/usage.md#http-credentials).
+## How it connects
+
+```mermaid
+flowchart LR
+    localClient["Local MCP client"] <-->|stdio| server["flighty-mcp"]
+    httpClient["HTTP client"] <-->|Streamable HTTP| server
+    server <-->|Protobuf over HTTPS| api["Flighty API"]
+```
+
+For a flight lookup, the client calls a tool on `flighty-mcp`. The server
+checks which tools and actions are allowed, then reads a cached snapshot
+or requests data from Flighty. Your assistant uses the result to answer you.
+
+- **stdio** — The server reads `FLIGHTY_TOKEN` or a [local token file](docs/usage.md#token-files).
+- **HTTP** — The client sends a token in the headers of each request. The
+  server ignores any account token set on the container. For a server on
+  another computer, use [HTTPS](docs/usage.md#http-credentials).
+
+Keep the token out of chat and tool arguments.
 
 ## Token security
 
