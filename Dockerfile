@@ -18,7 +18,8 @@ EXPOSE 8000
 LABEL org.opencontainers.image.title="flighty-mcp" \
       org.opencontainers.image.description="Unofficial Flighty MCP server" \
       org.opencontainers.image.source="https://github.com/swiftyspiffy/flighty-mcp" \
-      org.opencontainers.image.licenses="MIT"
+      org.opencontainers.image.licenses="MIT" \
+      io.modelcontextprotocol.server.name="io.github.swiftyspiffy/flighty-mcp"
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD python -m flighty_mcp.healthcheck
 ENTRYPOINT ["flighty-mcp"]

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.swiftyspiffy/flighty-mcp",
+  "title": "Flighty MCP",
+  "description": "Unofficial Flighty MCP server for tracking flights, searching schedules and managing travel plans.",
+  "repository": {
+    "url": "https://github.com/swiftyspiffy/flighty-mcp",
+    "source": "github"
+  },
+  "version": "0.4.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "flighty-mcp",
+      "version": "0.4.0",
+      "runtimeHint": "uvx",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "FLIGHTY_TOKEN",
+          "description": "Your Flighty account token from the Flighty app.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    },
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/swiftyspiffy/flighty-mcp:0.4.0",
+      "runtimeHint": "docker",
+      "transport": { "type": "stdio" },
+      "runtimeArguments": [
+        { "type": "positional", "value": "--no-healthcheck", "isRequired": true }
+      ],
+      "packageArguments": [
+        { "type": "named", "name": "--transport", "value": "stdio", "isRequired": true }
+      ],
+      "environmentVariables": [
+        {
+          "name": "FLIGHTY_TOKEN",
+          "description": "Your Flighty account token from the Flighty app.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

@@ -17,24 +17,42 @@ jobs:
         with:
           version: '0.13.1'
           python-version: '3.13'
-      - name: Match the release tag to the Python package version
-        if: github.ref_type == 'tag' && github.ref_name != 'v-pypi-0.3.0'
-        shell: bash
-        run: |
-          version="$(uv version --short)"
-          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
-            echo "::error::Expected tag v$version for this package."
-            exit 1
-          fi
       - run: uv sync --locked
+      - name: Check release versions and MCP Registry ownership
+        run: |
+          uv run --locked python - <<'PY'
+          import json
+          import os
+          from importlib.metadata import version
+          from pathlib import Path
+
+          from flighty_mcp import __version__
+
+          release = version("flighty-mcp")
+          if os.environ["GITHUB_REF_TYPE"] == "tag" and os.environ["GITHUB_REF_NAME"] != f"v{release}":
+              raise SystemExit(f"Expected tag v{release} for this package.")
+          server = json.loads(Path("server.json").read_text(encoding="utf-8"))
+          packages = {p["registryType"]: p for p in server["packages"]}
+          if not (release == __version__ == server["version"] == packages["pypi"]["version"]):
+              raise SystemExit("Python and MCP Registry versions must match.")
+          if packages["pypi"]["identifier"] != "flighty-mcp":
+              raise SystemExit("Expected the flighty-mcp PyPI package.")
+          if packages["oci"]["identifier"] != f"ghcr.io/swiftyspiffy/flighty-mcp:{release}":
+              raise SystemExit("Expected the versioned GHCR image in server.json.")
+          name = server["name"]
+          if name != "io.github.swiftyspiffy/flighty-mcp":
+              raise SystemExit("Unexpected MCP Registry name in server.json.")
+          if f"<!-- mcp-name: {name} -->" not in Path("README.md").read_text(encoding="utf-8"):
+              raise SystemExit("Missing MCP Registry ownership marker in README.md.")
+          if f'io.modelcontextprotocol.server.name="{name}"' not in Path("Dockerfile").read_text():
+              raise SystemExit("Missing MCP Registry ownership label in Dockerfile.")
+          PY
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy
       - name: Build Python distributions
-        if: github.ref != 'refs/tags/v-pypi-0.3.0'
         run: uv build --out-dir "$RUNNER_TEMP/python-distributions"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.ref != 'refs/tags/v-pypi-0.3.0'
         with:
           name: python-distributions
           path: |
@@ -68,7 +86,7 @@ jobs:
     needs: [checks, test, container]
     if: >-
       github.event_name != 'pull_request' &&
-      github.ref != 'refs/tags/v-pypi-0.3.0' &&
+      !github.event.deleted &&
       !contains(github.event.head_commit.message, '[skip cd]') &&
       (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: [self-hosted, linux, x64, projects-server, build]
@@ -121,33 +139,64 @@ jobs:
       name: pypi
       url: https://pypi.org/project/flighty-mcp/
     permissions:
-      actions: read
       id-token: write
     concurrency:
       group: pypi-${{ github.ref }}
       cancel-in-progress: false
     steps:
-      # v0.3.0 predates this job. Only its original CI run has the release files.
       - name: Download the release distributions
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: python-distributions
           path: incoming
-          github-token: ${{ github.token }}
-          run-id: ${{ github.ref_name == 'v-pypi-0.3.0' && '51627948750' || github.run_id }}
       - name: Select the wheel and source archive for this version
         shell: bash
         run: |
           version="${GITHUB_REF_NAME#v}"
-          if [[ "$GITHUB_REF_NAME" == 'v-pypi-0.3.0' ]]; then
-            version=0.3.0
-            sha256sum --check --strict <<'SHA256'
-          c58687a52f4267adfddd945ea3c097b55311cd4dc5a97c57e4dd9b1a8494053b  incoming/flighty_mcp-0.3.0-py3-none-any.whl
-          30d2de7a019fa3f5ca39d7b858e0b62b32d3d7883e2898e134e51eaa474b5934  incoming/flighty_mcp-0.3.0.tar.gz
-          SHA256
-          fi
           mkdir dist
           cp "incoming/flighty_mcp-${version}-py3-none-any.whl" \
              "incoming/flighty_mcp-${version}.tar.gz" dist/
       - name: Publish with PyPI Trusted Publishing
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+  publish-mcp:
+    name: Publish to the MCP Registry
+    needs: [publish, publish-pypi]
+    if: >-
+      github.repository == 'swiftyspiffy/flighty-mcp' &&
+      github.event_name == 'push' && !github.event.deleted &&
+      startsWith(github.ref, 'refs/tags/v') &&
+      !contains(github.event.head_commit.message, '[skip cd]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: mcp-registry-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: /server.json
+          sparse-checkout-cone-mode: false
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Verify and extract the MCP publisher
+        env:
+          MCP_PUBLISHER_VERSION: v1.8.59
+          MCP_PUBLISHER_SHA256: e0ba114f5b674f9284de511a88103fbd9a3ec0020c036638ac755adca86e9808
+        run: |
+          set -euo pipefail
+          archive=mcp-publisher_linux_amd64.tar.gz
+          base="https://github.com/modelcontextprotocol/registry/releases/download/$MCP_PUBLISHER_VERSION"
+          curl -fsSL --retry 3 -O "$base/$archive" -O "$base/$archive.sigstore.json"
+          echo "$MCP_PUBLISHER_SHA256  $archive" | sha256sum --check --strict
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/$MCP_PUBLISHER_VERSION" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar -xzf "$archive" mcp-publisher
+      - name: Publish server.json with GitHub OIDC
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish --skip-existing

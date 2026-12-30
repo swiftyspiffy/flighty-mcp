@@ -1,8 +1,12 @@
 # ✈️ flighty-mcp
 
+<!-- mcp-name: io.github.swiftyspiffy/flighty-mcp -->
+
 [![CI](https://github.com/swiftyspiffy/flighty-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/swiftyspiffy/flighty-mcp/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-blue?logo=python&logoColor=white)
+[![PyPI version](https://img.shields.io/pypi/v/flighty-mcp?logo=pypi&logoColor=white)](https://pypi.org/project/flighty-mcp/)
 [![Docker image](https://img.shields.io/badge/GHCR-Docker_image-blue?logo=docker&logoColor=white)](https://github.com/swiftyspiffy/flighty-mcp/pkgs/container/flighty-mcp)
+[![Search the MCP Registry](https://img.shields.io/badge/MCP_Registry-Flighty_MCP-24292f)](https://registry.modelcontextprotocol.io/?q=io.github.swiftyspiffy%2Fflighty-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 ![Windows](https://img.shields.io/badge/Windows-supported-0078D6?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0yIDJoOXY5SDJ6bTExIDBoOXY5aC05ek0yIDEzaDl2OUgyem0xMSAwaDl2OWgtOXoiLz48L3N2Zz4%3D)
@@ -22,9 +26,10 @@ See [Python installation](#local-without-docker) for PyPI releases and the lates
 **Flighty does NOT need to be open or running.** Once you have your account token,
 the MCP connects directly to Flighty's servers.
 
-Not affiliated with or endorsed by Flighty. **On `main` and Docker `latest`,
-ordinary edits are enabled by default. Deletion, sharing, account changes and
-telemetry require opt-in.** [Version 0.3.0 has different defaults](#local-without-docker).
+Not affiliated with or endorsed by Flighty. **On `main`, Docker `latest` and
+v0.4.0 or later, ordinary edits are enabled by default. Deletion, sharing,
+account changes and telemetry require opt-in.**
+[Version 0.3.0 has different defaults](#local-without-docker).
 
 ## ✅ Requirements
 
@@ -158,7 +163,7 @@ JSON configuration can use:
     "flighty": {
       "command": "docker",
       "args": [
-        "run", "--rm", "-i",
+        "run", "--rm", "-i", "--no-healthcheck",
         "-e", "FLIGHTY_TOKEN",
         "ghcr.io/swiftyspiffy/flighty-mcp:latest",
         "--transport", "stdio"
@@ -190,22 +195,30 @@ Reading and ordinary edits work immediately. Changes should follow your explicit
 
 ## 📦 Other installation options
 
+### MCP Registry
+
+Starting with v0.4.0, look for [`io.github.swiftyspiffy/flighty-mcp`](https://registry.modelcontextprotocol.io/?q=io.github.swiftyspiffy%2Fflighty-mcp)
+in clients that support the official MCP Registry. Choose PyPI (`uvx`) or
+Docker. Both run locally over stdio. Enter [your token](#1-get-your-flighty-token)
+in the client's private `FLIGHTY_TOKEN` field. Keep it out of chat.
+For read-only access, set `FLIGHTY_ALLOW_WRITES=false` in the server environment.
+
 ### Local, without Docker
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use
 Python 3.11 or later. Choose a versioned release or the latest source.
 
-**PyPI releases.** Once [PyPI](https://pypi.org/project/flighty-mcp/) lists
-the release, check that its file provenance points to `swiftyspiffy/flighty-mcp`.
-Use this command to install the latest published release.
+**PyPI releases.** Check the [published versions](https://pypi.org/project/flighty-mcp/#history)
+and verify that the file provenance points to `swiftyspiffy/flighty-mcp`.
+Run the following command to install the latest published release.
 
 ```bash
 uv tool install flighty-mcp
 ```
 
-To pin version 0.3.0, run `uv tool install "flighty-mcp==0.3.0"`.
-For a client that launches tools with `uvx`, use `"command": "uvx"` and
-`"args": ["flighty-mcp@0.3.0"]` in the configuration below.
+To pin a published release, replace `VERSION` in `uv tool install "flighty-mcp==VERSION"`
+with its version number. For a client that launches tools with `uvx`, use
+`"command": "uvx"` and `"args": ["flighty-mcp@VERSION"]` in the configuration below.
 
 **Version 0.3.0** matches the [original GitHub release](https://github.com/swiftyspiffy/flighty-mcp/releases/tag/v0.3.0).
 It predates tool groups and granular write permissions. Writes and explicitly
@@ -423,9 +436,10 @@ Tests use synthetic fixtures and block unmocked upstream traffic. See
 
 CI publishes `ghcr.io/swiftyspiffy/flighty-mcp:latest` after checks pass on `main`.
 Images support `linux/amd64` and `linux/arm64`. Each build also has a `sha-<commit>`
-tag. New version tags publish the matching Docker image and Python distributions
-to GHCR and PyPI after checks pass. No Flighty credentials are needed to build
-or publish. See [release notes for maintainers](docs/releases.md).
+tag. Version tags publish the matching Docker image and Python distributions
+to GHCR and PyPI after checks pass. Once both are available, CI publishes
+the version to the official MCP Registry. No Flighty credentials are needed
+to build or publish. See [release notes for maintainers](docs/releases.md).
 
 ## 📝 License
 
