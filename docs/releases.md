@@ -51,11 +51,13 @@ wraps. Check the published page for unintended breaks.
 ## Publication checklist
 
 1. Update the MCP version in `pyproject.toml` and `src/flighty_mcp/__init__.py`.
+   In `server.json`, update the server version, PyPI version and GHCR image tag.
    Run `uv lock`, review the diff and run the project checks listed in the README.
 2. Push the tested commit to `main`. After CI passes, tag that same commit
    with `v<MCP version>` and push the tag.
-3. Verify the versioned image for both platforms and the matching wheel
-   and source distribution on [PyPI](https://pypi.org/project/flighty-mcp/).
+3. Verify the versioned image for both platforms, the matching wheel and
+   source distribution on [PyPI](https://pypi.org/project/flighty-mcp/) and
+   both packages in the [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.swiftyspiffy%2Fflighty-mcp).
    Publish the GitHub release from that tag using the reviewed title and notes.
 
 ## PyPI releases
@@ -66,33 +68,32 @@ builds the wheel and source distribution. Once the checks, Python test
 matrix and container job pass, a separate GitHub-hosted job downloads the
 `python-distributions` artifact and publishes only the two matching files.
 Pull requests, pushes to `main` and manual runs never publish to PyPI.
-The `[skip cd]` commit marker skips both publishers.
+The `[skip cd]` commit marker skips all three publishers.
 
 The [PyPI Trusted Publisher](https://docs.pypi.org/trusted-publishers/using-a-publisher/)
 must match `swiftyspiffy/flighty-mcp`, workflow `ci.yml` and environment
-`pypi`. Restrict the environment to tags matching `v*`. Only the PyPI job
-has `id-token: write`. It needs no stored PyPI token or repository checkout.
+`pypi`. Restrict the environment to tags matching `v*`. The PyPI job uses
+GitHub OIDC and needs no stored PyPI token or repository checkout.
 
-### First PyPI upload of 0.3.0
+## MCP Registry releases
 
-The [original release](https://github.com/swiftyspiffy/flighty-mcp/releases/tag/v0.3.0)
-predates the PyPI job. Keep the existing `v0.3.0` tag in place. Later commits
-on `main` changed the server without changing its package version.
+Starting with v0.4.0, the registry job runs only after the same version tag
+has published successfully to PyPI and GHCR. Pull requests, pushes to
+`main` and manual runs skip this job. It uses [GitHub OIDC](https://modelcontextprotocol.io/registry/github-actions)
+to publish [server.json](../server.json) as `io.github.swiftyspiffy/flighty-mcp`.
+Only the PyPI and MCP Registry jobs have `id-token: write`. Neither needs
+a Flighty account or a long-lived publishing secret.
 
-After the publishing workflow is merged, push the one-time tag
-`v-pypi-0.3.0` at the reviewed merge commit. Choose a commit without
-`[skip ci]` or `[skip cd]`. This triggers a **public upload**
-using the original [v0.3.0 CI run](https://github.com/swiftyspiffy/flighty-mcp/actions/runs/51627948750)
-for commit `9a013a393d3555d21d388ccb7a62bbae9e5d254e`. The workflow verifies
-both files against recorded SHA-256 hashes. The tag skips rebuilding the
-Python distributions and publishing a Docker image. It does not create
-another GitHub release.
+The registry [verifies ownership](https://modelcontextprotocol.io/registry/package-types)
+using the `mcp-name` comment in the README published on PyPI and the
+`io.modelcontextprotocol.server.name` label in the Docker image. Keep both
+in sync with the name in `server.json`. The v0.3.0 packages predate these
+markers and remain unchanged.
 
-GitHub currently lists March 24, 2027 as the artifact expiration date.
-If either file is unavailable or its hash differs, stop and investigate.
-Never substitute a build from `main` for the original release.
-After publication, verify both file hashes on PyPI and use ordinary
-`v<MCP version>` tags for subsequent releases.
+If the registry cannot see a new package yet, verify both public packages
+and rerun only the failed registry job on the original tag. The publisher
+accepts an identical active listing on retry. Changes to a published
+listing require a new version.
 
 ## Container releases
 
