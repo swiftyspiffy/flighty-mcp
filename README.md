@@ -15,14 +15,16 @@ An unofficial MCP server for [Flighty](https://flighty.com). Let your AI assista
 read your flights and the flights your Flighty Friends share with you, search
 schedules and airports, and manage your tracked flights.
 Works locally or in Docker, over stdio or streamable HTTP.
+See [Python installation](#local-without-docker) for PyPI releases and the latest source.
 
 **Does NOT require macOS. Runs on any OS, including Windows, Linux and macOS.**
 
 **Flighty does NOT need to be open or running.** Once you have your account token,
 the MCP connects directly to Flighty's servers.
 
-Not affiliated with or endorsed by Flighty. **Ordinary flight edits are enabled
-by default. Deletion, sharing, account changes and telemetry require opt-in.**
+Not affiliated with or endorsed by Flighty. **On `main` and Docker `latest`,
+ordinary edits are enabled by default. Deletion, sharing, account changes and
+telemetry require opt-in.** [Version 0.3.0 has different defaults](#local-without-docker).
 
 ## ✅ Requirements
 
@@ -99,8 +101,10 @@ and use commands appropriate for Windows, macOS, or Linux. Ask which MCP client
 I use if it is unclear.
 
 Prefer the prebuilt ghcr.io/swiftyspiffy/flighty-mcp:latest image if Docker is
-available. Otherwise, install from the repository's source archive in an isolated
-Python 3.11+ environment. Do not clone or build the Docker image.
+available. Otherwise, follow the README's local Python instructions. Use a
+PyPI release published by swiftyspiffy/flighty-mcp or the repository's source
+archive in an isolated Python 3.11+ environment. Explain any differences in
+permission defaults before setup. Do not clone or build the Docker image.
 
 Preserve my existing MCP settings. Guide me through saving the Flighty diagnostic
 attachment locally. Ask for its file path only. Never ask me to paste the token
@@ -172,8 +176,9 @@ Docker, use the [Python install](#local-without-docker) instead.
 
 **Upgrading an existing installation.** For Docker stdio, run
 `docker pull ghcr.io/swiftyspiffy/flighty-mcp:latest` and restart your MCP
-client. For an installation made with the Python command below, repeat it
-with `uv tool install --force`. Check `get_endpoint_catalog` for
+client. For PyPI, run `uv tool upgrade flighty-mcp`. If you pinned a version,
+update the pin first. For a source archive, repeat the install command with
+`--force`. Check `get_endpoint_catalog` for
 `app_contract` equal to `4.12.7 (4929)`. If you override the User-Agent or
 supply a build token, see [version settings](docs/usage.md#configuration).
 
@@ -187,12 +192,35 @@ Reading and ordinary edits work immediately. Changes should follow your explicit
 
 ### Local, without Docker
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use
+Python 3.11 or later. Choose a versioned release or the latest source.
+
+**PyPI releases.** Once [PyPI](https://pypi.org/project/flighty-mcp/) lists
+the release, check that its file provenance points to `swiftyspiffy/flighty-mcp`.
+Use this command to install the latest published release.
+
+```bash
+uv tool install flighty-mcp
+```
+
+To pin version 0.3.0, run `uv tool install "flighty-mcp==0.3.0"`.
+For a client that launches tools with `uvx`, use `"command": "uvx"` and
+`"args": ["flighty-mcp@0.3.0"]` in the configuration below.
+
+**Version 0.3.0** matches the [original GitHub release](https://github.com/swiftyspiffy/flighty-mcp/releases/tag/v0.3.0).
+It predates tool groups and granular write permissions. Writes and explicitly
+requested Flighty telemetry submissions are enabled by default. Set
+`FLIGHTY_ALLOW_WRITES=false` for read-only use or `FLIGHTY_ALLOW_TELEMETRY=false`
+to block telemetry while keeping edits enabled.
+
+**Latest source.** To get changes on `main` before they reach PyPI, install
+the GitHub archive directly.
 
 ```bash
 uv tool install "flighty-mcp @ https://github.com/swiftyspiffy/flighty-mcp/archive/refs/heads/main.zip"
 ```
 
+Both install commands provide `flighty-mcp` and `flighty-token`.
 For clients using JSON configuration, use the token you copied above.
 For Codex, follow the local-install option in its [app guide](docs/chatgpt-codex.md).
 
@@ -395,8 +423,9 @@ Tests use synthetic fixtures and block unmocked upstream traffic. See
 
 CI publishes `ghcr.io/swiftyspiffy/flighty-mcp:latest` after checks pass on `main`.
 Images support `linux/amd64` and `linux/arm64`. Each build also has a `sha-<commit>`
-tag. Version tags such as `v0.3.0` additionally publish `:0.3.0`. No Flighty
-credentials are needed to build or publish. See [release notes for maintainers](docs/releases.md).
+tag. New version tags publish the matching Docker image and Python distributions
+to GHCR and PyPI after checks pass. No Flighty credentials are needed to build
+or publish. See [release notes for maintainers](docs/releases.md).
 
 ## 📝 License
 
