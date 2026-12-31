@@ -34,7 +34,7 @@ from .config import (
 from .endpoints import DELETE, ENDPOINTS, SYNC_PERMISSIONS, WRITE
 from .errors import FlightyError, TelemetryDisabled, WritesDisabled
 
-# Flighty 4.12.7 stamps every POST /v1/sync/full (bodyless download or change batch).
+# Flighty 4.12.8 stamps every POST /v1/sync/full (bodyless download or change batch).
 SENT_AT_OPERATIONS = frozenset({"sync_account", "apply_changes"})
 
 

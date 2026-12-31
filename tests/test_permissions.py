@@ -153,6 +153,7 @@ async def test_http_client_checks_permissions_before_request(operation: str, fla
         ),
         ({"profileUpdateDetailsAction": {"firstName": "Example"}}, "ACCOUNT_WRITES"),
         ({"editPushSettingChangeAction": {}}, "ACCOUNT_WRITES"),
+        ({"passportSharedAction": {"year": 2026}}, "ACCOUNT_WRITES"),
     ],
 )
 async def test_denied_sync_action_blocks_whole_batch_on_both_paths(change: dict, flag: str) -> None:

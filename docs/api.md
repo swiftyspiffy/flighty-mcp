@@ -5,6 +5,7 @@ Supported endpoints, request formats and operational limitations.
 - [Every ordinary HTTP endpoint and its tool](endpoints.md)
 - [All 50 sync actions and their field tags](sync-actions.md)
 - [How the tools map to the app's features](feature-parity.md)
+- [Flighty 4.12.8 compatibility](#flighty-4128-compatibility)
 - [Flighty 4.12.7 additions](#flighty-4127-additions)
 - [Flighty 4.12.5 additions](#flighty-4125-additions)
 - [`schema.json`](../src/flighty_mcp/data/schema.json) contains 382 definitions
@@ -21,7 +22,7 @@ Authorization: Bearer <account credential>
 Accept: application/x-protobuf
 Content-Type: application/x-protobuf
 Accept-Encoding: gzip
-User-Agent: Flighty 4.12.7 (4929) com.flightyapp.flighty
+User-Agent: Flighty 4.12.8 (4932) com.flightyapp.flighty
 X-Flighty-Locale: en_US
 X-Flighty-Client-Capabilities: <unpadded base64url protobuf>
 Device: <existing registered device ID, when configured>
@@ -444,6 +445,20 @@ is mocked in the automated suite; it has not been used to validate mutations.
 Implementation references: [protobuf ProtoJSON](https://protobuf.dev/programming-guides/json/),
 [protobuf wire encoding](https://protobuf.dev/programming-guides/encoding/), and
 the [official Python MCP SDK](https://github.com/modelcontextprotocol/python-sdk).
+
+## Flighty 4.12.8 compatibility
+
+The default User-Agent and the `app_contract` returned by `get_endpoint_catalog`
+now identify build 4932. The [4.12.8 schema](../schemas/flighty/4.12.8-4932/schema.json)
+matches 4.12.7 across all 281 messages and 101 enums. The MCP uses the same
+requests, response types, pagination, capabilities and 50 sync actions.
+Wi-Fi lookups still require a per-call opt-in by default.
+
+The Passport customization controls operate on the device. The existing
+`passportSharedAction` (tag 47) records a year and an optional event time.
+`record_passport_shared` supplies the current time if omitted and requires
+both writes and account writes. It never customizes, renders or sends a Passport.
+See [offline coverage](testing.md#flighty-4128-coverage).
 
 ## Flighty 4.12.7 additions
 

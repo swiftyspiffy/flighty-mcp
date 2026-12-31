@@ -1,6 +1,6 @@
 # Feature parity
 
-How Flighty 4.12.7 (build 4929) maps to this server's tools.
+How Flighty 4.12.8 (build 4932) maps to this server's tools.
 
 Every tool is either an API operation or a view the app shows. The API reference
 ([endpoints](endpoints.md), [sync actions](sync-actions.md)) covers the
@@ -71,6 +71,11 @@ when a new app version ships.
 | In-flight connectivity and MetricKit reports | ⚙️ | `apply_changes` accepts caller-supplied reports including DNS, reachability and edge timings. See [Telemetry](usage.md#telemetry). |
 
 ## Device-only
+
+Flighty 4.12.8 adds dark artwork for eight Passport maps. The sharing screen
+can show or hide customization controls. Map styling, image export and the
+choice of destination stay in the app. Reading flight history never records
+a share. The separate `record_passport_shared` tool requires account writes.
 
 In 4.12.7, `get_static_assets` identifies the flight-list promotion asset
 and `get_schema` describes its format. The app handles banner selection,

@@ -7,12 +7,12 @@
     "url": "https://github.com/swiftyspiffy/flighty-mcp",
     "source": "github"
   },
-  "version": "0.4.0",
+  "version": "0.4.1",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "flighty-mcp",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "runtimeHint": "uvx",
       "transport": { "type": "stdio" },
       "environmentVariables": [
@@ -26,7 +26,7 @@
     },
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/swiftyspiffy/flighty-mcp:0.4.0",
+      "identifier": "ghcr.io/swiftyspiffy/flighty-mcp:0.4.1",
       "runtimeHint": "docker",
       "transport": { "type": "stdio" },
       "runtimeArguments": [

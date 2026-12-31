@@ -78,11 +78,17 @@ ASSIGNED = {
 
 
 async def test_schema_support_line_tracks_runtime(client: FlightyClient) -> None:
-    assert APP_CONTRACT == "4.12.7 (4929)"
-    assert USER_AGENT == "Flighty 4.12.7 (4929) com.flightyapp.flighty"
+    assert APP_CONTRACT == "4.12.8 (4932)"
+    assert USER_AGENT == "Flighty 4.12.8 (4932) com.flightyapp.flighty"
     version, build = APP_CONTRACT.split()
     assert version == SCHEMA_VERSION
-    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
+    root = Path(__file__).resolve().parents[1]
+    archive = root / "schemas" / "flighty" / f"{version}-{build[1:-1]}"
+    metadata = json.loads((archive / "metadata.json").read_text())
+    assert metadata["flighty_version"] == version
+    assert metadata["flighty_build"] == int(build[1:-1])
+    assert json.loads((archive / "schema.json").read_text()) == proto.SCHEMA
+    readme = (root / "README.md").read_text()
     assert [s for s in readme.splitlines() if "Schema Support:" in s] == [
         f"**Schema Support:** Flighty {version} (build {build[1:-1]})"
     ]
@@ -269,7 +275,7 @@ async def test_connectivity_in_each_reply(
     reply = (await create_server(writer).call_tool(tool, arguments)).structured_content
     assert route.call_count == 1
     assert reply["meta"]["unknown_fields_present"] is False
-    assert reply["meta"]["schema_version"] == "4.12.7"
+    assert reply["meta"]["schema_version"] == "4.12.8"
     record = {"flightId": "f", "information": {"reason": "NO_PREDICTION_YET"}}
     if tool == "poll_flight":
         assert reply["data"] == {"data": [{CONNECTIVITY: record}]}

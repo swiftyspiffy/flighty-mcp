@@ -48,7 +48,7 @@ Additional environment variables:
 | --- | --- | --- |
 | `FLIGHTY_DEVICE_ID` | omitted | Existing registered device ID; no automatic registration |
 | `FLIGHTY_LOCALE` | `en_US` | Request locale |
-| `FLIGHTY_USER_AGENT` | `Flighty 4.12.7 (4929) com.flightyapp.flighty` | Request client identifier |
+| `FLIGHTY_USER_AGENT` | `Flighty 4.12.8 (4932) com.flightyapp.flighty` | Request client identifier |
 | `FLIGHTY_BUILD_TOKEN` / `FLIGHTY_BUILD_TOKEN_FILE` | omitted | Optional app build credential. If used, match it to the User-Agent build. Choose one source and keep it private. |
 
 Updating the server changes its default User-Agent. An explicit override

@@ -13,7 +13,7 @@
 ![macOS](https://img.shields.io/badge/macOS-supported-000000?logo=apple&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-supported-FCC624?logo=linux&logoColor=black)
 
-**Schema Support:** Flighty 4.12.7 (build 4929)
+**Schema Support:** Flighty 4.12.8 (build 4932)
 
 An unofficial MCP server for [Flighty](https://flighty.com). Let your AI assistant
 read your flights and the flights your Flighty Friends share with you, search
@@ -78,24 +78,33 @@ settings) and account deletion have not been live-tested. Additional account and
 integration features also have automated/mock coverage only; see
 [test coverage](docs/testing.md#live-validation-status).
 
-### New in Flighty 4.12.7 support
+### Flighty 4.12.8 support
+
+Build 4932 uses the same 382 protobuf definitions as 4.12.7. No changes
+to your tool settings or prompts are required. Passport map styling and
+sharing controls stay in the iOS app. See the
+[compatibility notes](docs/api.md#flighty-4128-compatibility) and
+[example prompts](docs/releases/v0.4.1.md).
+
+As in 4.12.7, `get_static_assets` recognizes flight-list promotion metadata.
+The MCP does not download or display promotions.
+
+### Checking in-flight Wi-Fi
 
 **“Check my next flight for Starlink. If there's no prediction, does Flighty say why?”**
 
-Flighty can now explain that it hasn't detected the provider on this aircraft
+Flighty can explain that it hasn't detected the provider on this aircraft
 type or that it doesn't have a prediction yet. Wi-Fi availability is **unknown**
 in both cases. The MCP keeps these explanations separate from a 0% prediction
 and an assigned aircraft with a reported “no.”
 
-**Wi-Fi lookups are off by default**, matching Flighty iOS 4.12.7. Ask about
+**Wi-Fi lookups are off by default**, matching Flighty iOS 4.12.8. Ask about
 Wi-Fi or Starlink to opt in for one `get_flight` or `search_flights` call
 with `include_connectivity=true`. Flight lists show any explanations already
 synced for you or your Flighty Friends. These reads leave your settings alone
 and send no diagnostics.
 
-`get_static_assets` also recognizes Flighty’s flight-list promotion metadata.
-The MCP does not download or display promotions. See the
-[example prompts](docs/releases/v0.3.0.md), [API changes](docs/api.md#flighty-4127-additions)
+See the [Wi-Fi response details](docs/api.md#why-a-wi-fi-estimate-is-missing)
 and [test coverage](docs/testing.md#flighty-4127-coverage).
 
 ### More things to ask
@@ -202,7 +211,7 @@ Docker, use the [Python install](#local-without-docker) instead.
 client. For PyPI, run `uv tool upgrade flighty-mcp`. If you pinned a version,
 update the pin first. For a source archive, repeat the install command with
 `--force`. Check `get_endpoint_catalog` for
-`app_contract` equal to `4.12.7 (4929)`. If you override the User-Agent or
+`app_contract` equal to `4.12.8 (4932)`. If you override the User-Agent or
 supply a build token, see [version settings](docs/usage.md#configuration).
 
 ### 3. Try it

@@ -6,11 +6,15 @@ The server continues to use the [current schema](../../src/flighty_mcp/data/sche
 
 | Flighty iOS | Build | Messages | Enums | Definitions | Details |
 | --- | ---: | ---: | ---: | ---: | --- |
+| [4.12.8](4.12.8-4932/schema.json) | 4932 | 281 | 101 | 382 | [Metadata](4.12.8-4932/metadata.json) |
 | [4.12.7](4.12.7-4929/schema.json) | 4929 | 281 | 101 | 382 | [Metadata](4.12.7-4929/metadata.json) |
 | [4.12.5](4.12.5-4919/schema.json) | 4919 | 277 | 100 | 377 | [Metadata](4.12.5-4919/metadata.json) |
 | [4.12.4](4.12.4-4909/schema.json) | 4909 | 258 | 90 | 348 | [Metadata](4.12.4-4909/metadata.json) |
 | [4.12.0](4.12.0-4875/schema.json) | 4875 | 249 | 76 | 325 | [Metadata](4.12.0-4875/metadata.json) |
 | [4.11.1](4.11.1-4818/schema.json) | 4818 | 224 | 57 | 281 | [Metadata](4.11.1-4818/metadata.json) |
+
+The 4.12.8 and 4.12.7 snapshots are identical. Each build has its own entry
+so you can compare either one with another version.
 
 Differences can include corrections to the MCP schema. For example, the
 4.12.5 snapshot corrects four diagnostic fields from `int32` to `sint32`.
@@ -23,6 +27,7 @@ root with Python 3.11 or later and Git. The first version is the baseline.
 
 ```sh
 python scripts/compare_schema.py --list
+python scripts/compare_schema.py 4.12.7 4.12.8
 python scripts/compare_schema.py 4.12.5 4.12.7
 ```
 
@@ -59,7 +64,7 @@ paths requires only Python. Redirected output automatically omits color.
 Use `--no-color` or set `NO_COLOR` for plain terminal output.
 
 ```sh
-python scripts/compare_schema.py 4.12.7-4929 src/flighty_mcp/data/schema.json
+python scripts/compare_schema.py 4.12.8-4932 src/flighty_mcp/data/schema.json
 ```
 
 ## Validate schemas
@@ -72,7 +77,7 @@ values.
 
 ```sh
 python scripts/validate_schema.py
-python scripts/validate_schema.py 4.12.7-4929
+python scripts/validate_schema.py 4.12.8-4932
 ```
 
 ## Exit codes

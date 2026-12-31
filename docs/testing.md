@@ -19,6 +19,15 @@ read-only precedence, mixed batches and both symbolic and numeric plan deletion.
 The stdio handshake verifies filtered tool discovery and the guidance returned
 for a cached tool call without credentials.
 
+### Flighty 4.12.8 coverage
+
+The suite checks the README, endpoint catalog, default User-Agent and runtime
+schema against the supported build and its archived snapshot. The 4.12.7 wire
+fixtures still apply. A Passport share event in a mixed sync batch blocks the
+entire batch before any request when account writes are disabled.
+
+The 4.12.8 checks were offline. The live results below describe earlier builds.
+
 ### Flighty 4.12.7 coverage
 
 Independent wire fixtures check the third connectivity state, both specific
